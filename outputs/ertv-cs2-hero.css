@@ -1,0 +1,32 @@
+/* Keep the animated ERTV mark and copy above the courtyard. */
+.home {
+  background: #0b0c11 url('./ertv-cs2-courtyard.webp') center 55% / cover no-repeat;
+}
+
+.home::after {
+  background:
+    linear-gradient(90deg, #0b0c11 0%, #0b0c11f0 24%, #0b0c11df 42%, #0b0c1194 60%, #0b0c1138 81%, #0b0c1154 100%),
+    linear-gradient(0deg, #0b0c11 0%, #0b0c1130 20%, transparent 69%, #0b0c115e 100%);
+}
+
+.arena-core strong { text-shadow: 0 3px 22px #0b0c11d9, 0 0 36px #d9fa5520; }
+
+@media (max-width: 900px) {
+  .home { background-position: 66% 55%; }
+  .home::after {
+    background:
+      linear-gradient(100deg, #0b0c11fa 0%, #0b0c11ed 26%, #0b0c11b8 60%, #0b0c114a 100%),
+      linear-gradient(0deg, #0b0c11 0%, transparent 30%, transparent 75%, #0b0c115e 100%);
+  }
+}
+
+@media (max-width: 650px) {
+  .home {
+    background-position: 69% bottom;
+    background-size: auto 78%;
+  }
+
+  .home::after {
+    background: linear-gradient(180deg, #0b0c11 7%, #0b0c11ed 37%, #0b0c11df 53%, #0b0c1166 74%, #0b0c1140 85%, #0b0c11 100%);
+  }
+}
