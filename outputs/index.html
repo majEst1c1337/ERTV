@@ -14,7 +14,8 @@
 button{position:relative;isolation:isolate;transition:transform .22s var(--motion-out),background-color .22s var(--motion-out),border-color .22s var(--motion-out),color .22s var(--motion-out),box-shadow .22s var(--motion-out),filter .22s var(--motion-out)}
 button:active:not(:disabled){transform:translateY(1px) scale(.975);transition-duration:.08s}
 button:focus-visible,[role=button]:focus-visible{outline:2px solid #d9fa55;outline-offset:3px}
-button:disabled{cursor:not-allowed;opacity:.55}\nbutton:not(:disabled):hover{transform:translateY(-1px)}
+button:disabled{cursor:not-allowed;opacity:.55}
+button:not(:disabled):hover{transform:translateY(-1px)}
 .nav button{overflow:hidden}
 .nav button:after{content:"";position:absolute;left:50%;bottom:3px;width:0;height:2px;border-radius:2px;background:var(--lime);transform:translateX(-50%);transition:width .28s var(--motion-out)}
 .nav button.active:after{width:14px}
