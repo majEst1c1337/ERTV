@@ -1054,10 +1054,10 @@ body.admin-mode .account {
 }
 
 .home-content h1 {
-  font: 700 clamp(54px, 7.6vw, 102px) / 0.92 var(--display);
+  font: 700 clamp(54px, 7.6vw, 102px) / 1.05 var(--display);
   margin: 0 0 22px;
   text-transform: uppercase;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: #f8fbff;
   text-shadow: 0 14px 60px rgba(0, 6, 20, 0.92);
   animation: hero-copy-in 0.75s var(--motion-out) both;
@@ -1065,6 +1065,8 @@ body.admin-mode .account {
 
 .home-content h1 span {
   display: inline-block;
+  padding: 0.05em 0.04em 0.12em;
+  margin: -0.05em -0.04em -0.12em;
   background: linear-gradient(112deg, #fff5cc 0%, #ffd970 48%, #9beeff 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1118,61 +1120,114 @@ body.admin-mode .account {
   background: linear-gradient(90deg, transparent, rgba(255, 217, 112, 0.55), transparent);
 }
 
-/* Bespoke 3-card Liquid Glass Feature Medallions (replaces old small pills) */
+/* Unified Architectural Glass Triptych Dock (sleek, airy, no heavy white card outlines) */
 .hero-pillars {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 19, 36, 0.62) 0%,
+    rgba(6, 11, 24, 0.76) 100%
+  );
+  border: 1px solid rgba(186, 228, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 22px 54px rgba(0, 4, 16, 0.56);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
   text-align: left;
+  position: relative;
   animation: hero-copy-in 0.85s var(--motion-out) 0.18s both;
 }
 
-.hero-pillar {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 16px 18px;
-  border-radius: 20px;
+.hero-pillars::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  pointer-events: none;
   background: linear-gradient(
-    150deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(16, 30, 58, 0.62) 55%,
-    rgba(8, 15, 32, 0.72) 100%
+    90deg,
+    transparent,
+    rgba(124, 232, 255, 0.48),
+    rgba(255, 217, 112, 0.65),
+    rgba(124, 232, 255, 0.48),
+    transparent
   );
-  border: 1px solid rgba(210, 238, 255, 0.22);
-  box-shadow: var(--lg-rim), 0 14px 34px rgba(0, 6, 20, 0.44);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+}
+
+.hero-pillar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 24px 20px;
+  border: 0;
+  border-right: 1px solid rgba(186, 228, 255, 0.09);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   color: inherit;
   text-align: left;
-  transition: transform 0.26s var(--motion-out), border-color 0.24s ease, box-shadow 0.26s ease, background 0.26s ease;
+  transition: background 0.25s var(--motion-out), transform 0.22s var(--motion-out);
+}
+
+.hero-pillar:last-child {
+  border-right: 0;
+}
+
+.hero-pillar::after {
+  content: '↗';
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  font: 700 14px/1 var(--mono);
+  color: rgba(200, 224, 255, 0.35);
+  transition: transform 0.24s var(--motion-out), color 0.24s ease;
 }
 
 .hero-pillar:hover {
-  transform: translateY(-4px);
-  border-color: rgba(255, 217, 112, 0.52);
+  transform: none;
   background: linear-gradient(
-    150deg,
-    rgba(255, 217, 112, 0.16) 0%,
-    rgba(22, 40, 74, 0.72) 58%,
-    rgba(10, 18, 36, 0.8) 100%
+    180deg,
+    rgba(255, 217, 112, 0.08) 0%,
+    rgba(124, 232, 255, 0.04) 100%
   );
-  box-shadow: var(--lg-rim), 0 18px 42px rgba(0, 6, 22, 0.58), 0 0 24px rgba(255, 217, 112, 0.14);
+  box-shadow: none;
+}
+
+.hero-pillar:hover::after {
+  color: var(--lime);
+  transform: translate(3px, -3px);
 }
 
 .hero-pillar-icon {
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 217, 112, 0.28), rgba(124, 232, 255, 0.12) 70%);
-  border: 1px solid rgba(255, 230, 160, 0.4);
+  background: linear-gradient(135deg, rgba(255, 217, 112, 0.16), rgba(124, 232, 255, 0.1));
+  border: 1px solid rgba(255, 217, 112, 0.26);
   color: var(--lime-strong);
-  font-size: 18px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 18px rgba(255, 217, 112, 0.22);
+  font-size: 15px;
+  box-shadow: 0 0 18px rgba(255, 217, 112, 0.14);
+  transition: transform 0.24s var(--motion-spring), border-color 0.24s ease;
+}
+
+.hero-pillar:hover .hero-pillar-icon {
+  transform: scale(1.08);
+  border-color: rgba(255, 217, 112, 0.55);
 }
 
 .hero-pillar-copy {
@@ -1181,18 +1236,18 @@ body.admin-mode .account {
 
 .hero-pillar-copy b {
   display: block;
-  font: 700 18px/1.1 var(--display);
-  letter-spacing: 0.5px;
+  font: 700 19px/1.15 var(--display);
+  letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #fff;
+  color: #f6faff;
 }
 
 .hero-pillar-copy span {
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
-  color: #b4c9e6;
-  line-height: 1.45;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: #9cb4d6;
+  line-height: 1.5;
 }
 
 /* Keep eyebrow class sleek inside auth modal */
@@ -4039,6 +4094,13 @@ body:not(.admin-mode) #editLineup {
   .hero-pillars {
     grid-template-columns: 1fr;
     max-width: 520px;
+  }
+  .hero-pillar {
+    border-right: 0;
+    border-bottom: 1px solid rgba(186, 228, 255, 0.09);
+  }
+  .hero-pillar:last-child {
+    border-bottom: 0;
   }
   .profile-hero {
     grid-template-columns: 1fr;
