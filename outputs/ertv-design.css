@@ -149,7 +149,7 @@ a {
 }
 
 .wrap {
-  max-width: 1260px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 0 28px;
 }
@@ -897,18 +897,18 @@ body.admin-mode .account {
   --cy: 0px;
 }
 
-/* Delicate frosted spruce & warm fairy lights along hero top */
+/* Delicate frosted spruce & warm fairy lights along hero top — seamless full-width repeat */
 .hero-garland {
   position: absolute;
-  inset: -4px -3% auto -3%;
-  height: 155px;
+  inset: -4px -4% auto -4%;
+  height: 150px;
   z-index: 2;
   pointer-events: none;
-  background: url('./ertv-holiday-garland.jpg') center top / min(1540px, 108vw) auto no-repeat;
+  background: url('./ertv-holiday-garland.jpg') center top / 1120px auto repeat-x;
   mix-blend-mode: screen;
-  opacity: 0.62;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 50%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 50%, transparent 100%);
+  opacity: 0.56;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 48%, transparent 100%);
   transform: translate3d(var(--gx), 0, 0);
   will-change: transform;
 }
@@ -3897,15 +3897,15 @@ body:not(.admin-mode) #editLineup {
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
-@media (max-width: 1320px) {
+@media (max-width: 1380px) {
   .topin {
-    gap: 9px;
+    gap: 8px;
   }
   .brand i {
     display: none;
   }
   .nav button {
-    padding: 8px 11px;
+    padding: 8px 10px;
     font-size: 11.5px;
   }
   .social-links a {
@@ -3913,7 +3913,7 @@ body:not(.admin-mode) #editLineup {
     font-size: 11px;
   }
   .account {
-    padding: 9px 13px;
+    padding: 9px 12px;
     font-size: 11px;
   }
   .matchrow {
