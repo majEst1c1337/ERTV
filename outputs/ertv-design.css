@@ -806,10 +806,11 @@ a {
   width: 18px;
 }
 
-/* Minimal borderless Search toggle inside floating pill */
+/* Minimal borderless Search toggle */
 .team-search {
   position: relative;
   flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .team-search-toggle {
@@ -4515,7 +4516,7 @@ body:not(.admin-mode) #editLineup {
     transform: none;
     flex: 1;
   }
-  .season-switcher {
+  .team-search {
     margin-left: 0;
   }
 }
