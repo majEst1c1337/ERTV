@@ -1,32 +1,65 @@
-/* Keep the animated ERTV mark and copy above the courtyard. */
+/* Cinematic CS2 courtyard hero backdrop with obsidian-lime broadcast lighting */
 .home {
-  background: #0b0c11 url('./ertv-cs2-courtyard.webp') center 55% / cover no-repeat;
+  background: #07080d url('./ertv-cs2-courtyard.webp') center 52% / cover no-repeat;
 }
 
 .home::after {
   background:
-    linear-gradient(90deg, #0b0c11 0%, #0b0c11f0 24%, #0b0c11df 42%, #0b0c1194 60%, #0b0c1138 81%, #0b0c1154 100%),
-    linear-gradient(0deg, #0b0c11 0%, #0b0c1130 20%, transparent 69%, #0b0c115e 100%);
+    radial-gradient(ellipse 46% 52% at 74% 48%, rgba(217, 250, 85, 0.09), transparent 68%),
+    radial-gradient(ellipse 45% 55% at 16% 24%, rgba(143, 114, 255, 0.14), transparent 65%),
+    linear-gradient(
+      92deg,
+      #07080d 0%,
+      rgba(7, 8, 13, 0.96) 24%,
+      rgba(7, 8, 13, 0.86) 44%,
+      rgba(7, 8, 13, 0.54) 64%,
+      rgba(7, 8, 13, 0.24) 84%,
+      rgba(7, 8, 13, 0.56) 100%
+    ),
+    linear-gradient(
+      0deg,
+      #07080d 0%,
+      rgba(7, 8, 13, 0.34) 22%,
+      transparent 66%,
+      rgba(7, 8, 13, 0.65) 100%
+    );
 }
 
-.arena-core strong { text-shadow: 0 3px 22px #0b0c11d9, 0 0 36px #d9fa5520; }
+.arena-core strong {
+  text-shadow: 0 6px 28px rgba(7, 8, 13, 0.9), 0 0 42px rgba(217, 250, 85, 0.25);
+}
 
-@media (max-width: 900px) {
-  .home { background-position: 66% 55%; }
+@media (max-width: 1040px) {
+  .home {
+    background-position: 66% 54%;
+  }
   .home::after {
     background:
-      linear-gradient(100deg, #0b0c11fa 0%, #0b0c11ed 26%, #0b0c11b8 60%, #0b0c114a 100%),
-      linear-gradient(0deg, #0b0c11 0%, transparent 30%, transparent 75%, #0b0c115e 100%);
+      linear-gradient(
+        102deg,
+        rgba(7, 8, 13, 0.98) 0%,
+        rgba(7, 8, 13, 0.92) 32%,
+        rgba(7, 8, 13, 0.68) 64%,
+        rgba(7, 8, 13, 0.34) 100%
+      ),
+      linear-gradient(0deg, #07080d 0%, transparent 32%, transparent 74%, rgba(7, 8, 13, 0.62) 100%);
   }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 720px) {
   .home {
-    background-position: 69% bottom;
-    background-size: auto 78%;
+    background-position: 68% bottom;
+    background-size: auto 76%;
   }
-
   .home::after {
-    background: linear-gradient(180deg, #0b0c11 7%, #0b0c11ed 37%, #0b0c11df 53%, #0b0c1166 74%, #0b0c1140 85%, #0b0c11 100%);
+    background: linear-gradient(
+      180deg,
+      #07080d 8%,
+      rgba(7, 8, 13, 0.94) 38%,
+      rgba(7, 8, 13, 0.84) 55%,
+      rgba(7, 8, 13, 0.42) 76%,
+      rgba(7, 8, 13, 0.28) 87%,
+      #07080d 100%
+    );
   }
 }
