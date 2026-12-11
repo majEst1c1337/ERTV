@@ -2406,179 +2406,343 @@ body.admin-mode .account {
    TOURNAMENTS LIST (#view-events) & TOURNAMENT DETAIL (#view-tournament)
    ========================================================================== */
 
+#eventsList:not(:empty) {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
 .event-card {
   position: relative;
-  padding: 22px 24px;
-  border-bottom: 1px solid rgba(186, 228, 255, 0.08);
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 26px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 46% 90% at 96% 8%, rgba(255, 217, 112, 0.12), transparent 64%),
+    radial-gradient(ellipse 42% 80% at 6% 100%, rgba(124, 232, 255, 0.08), transparent 60%),
+    linear-gradient(160deg, rgba(18, 28, 50, 0.86) 0%, rgba(9, 15, 30, 0.94) 100%);
+  border: 1px solid rgba(200, 236, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 38px rgba(0, 5, 18, 0.44);
   cursor: pointer;
-  transition: background-color 0.22s var(--motion-out);
+  overflow: hidden;
+  transition: transform 0.26s var(--motion-out), border-color 0.24s ease, box-shadow 0.26s ease;
 }
 
 .event-card::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 16px;
-  bottom: 16px;
+  top: 20px;
+  bottom: 20px;
   width: 3px;
   border-radius: 0 4px 4px 0;
   background: linear-gradient(180deg, var(--ice), var(--lime));
-  opacity: 0.55;
-  transition: opacity 0.22s ease, transform 0.22s var(--motion-out);
-}
-
-.event-card:last-child {
-  border-bottom: 0;
+  opacity: 0.65;
+  transition: opacity 0.24s ease, transform 0.24s var(--motion-out);
 }
 
 .event-card:hover {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 217, 112, 0.08),
-    rgba(124, 232, 255, 0.04) 55%,
-    transparent
-  );
+  transform: translateY(-3px);
+  border-color: rgba(255, 217, 112, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 22px 52px rgba(0, 5, 18, 0.6), 0 0 28px rgba(255, 217, 112, 0.1);
 }
 
 .event-card:hover::before {
   opacity: 1;
-  transform: scaleY(1.06);
+  transform: scaleY(1.08);
+}
+
+.event-trophy {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 217, 112, 0.26), rgba(16, 26, 48, 0.92) 74%);
+  border: 1px solid rgba(255, 217, 112, 0.36);
+  color: var(--lime-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 24px rgba(255, 217, 112, 0.16);
+  transition: transform 0.28s var(--motion-spring), box-shadow 0.28s ease;
+}
+
+.event-card:hover .event-trophy {
+  transform: scale(1.06) rotate(-3deg);
+  box-shadow: 0 0 30px rgba(255, 217, 112, 0.32);
+}
+
+.event-trophy svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.event-body {
+  min-width: 0;
 }
 
 .event-card-head {
   display: flex;
-  justify-content: space-between;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .event-card b {
-  font: 700 26px/1.05 var(--display);
+  font: 700 30px/1.02 var(--display);
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: #fff;
 }
 
+.event-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 700 10px/1 var(--mono);
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
+.event-status.is-live {
+  background: rgba(54, 226, 156, 0.16);
+  border: 1px solid rgba(54, 226, 156, 0.42);
+  color: var(--win);
+}
+
+.event-status.is-upcoming {
+  background: rgba(124, 232, 255, 0.12);
+  border: 1px solid rgba(124, 232, 255, 0.32);
+  color: var(--ice-soft);
+}
+
+.event-status.is-done {
+  background: rgba(255, 217, 112, 0.16);
+  border: 1px solid rgba(255, 217, 112, 0.42);
+  color: var(--lime-strong);
+}
+
+.event-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.event-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(200, 236, 255, 0.12);
+  color: #bfd2ec;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.event-chip.is-prize {
+  background: rgba(255, 217, 112, 0.12);
+  border-color: rgba(255, 217, 112, 0.32);
+  color: var(--lime-strong);
+  font-weight: 700;
+}
+
+.event-chip.is-champ {
+  background: rgba(54, 226, 156, 0.12);
+  border-color: rgba(54, 226, 156, 0.32);
+  color: #a9f5d5;
+  font-weight: 700;
+}
+
+.event-desc {
+  margin-top: 10px;
+  color: #8fa5c4;
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 680px;
+}
+
+.event-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
 .event-openhint {
   display: inline-flex;
   align-items: center;
-  padding: 7px 14px;
+  gap: 6px;
+  padding: 10px 18px;
   border-radius: 999px;
-  background: var(--lime-dim);
-  border: 1px solid rgba(255, 217, 112, 0.34);
-  color: var(--lime);
-  font: 700 11px/1 var(--mono);
-  letter-spacing: 0.6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #eef5ff;
+  font: 700 12px/1 var(--font);
+  letter-spacing: 0.25px;
   white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s var(--motion-out), box-shadow 0.22s ease;
 }
 
 .event-card:hover .event-openhint {
-  background: var(--lime);
+  background: linear-gradient(135deg, #fff0ba 0%, #ffd970 55%, #f0b33a 100%);
+  border-color: rgba(255, 255, 255, 0.55);
   color: #160e02;
   transform: translateX(2px);
-}
-
-.event-card > span {
-  display: block;
-  color: #b4c7e3;
-  font-size: 13px;
-  margin-top: 5px;
+  box-shadow: 0 8px 22px rgba(255, 200, 75, 0.3);
 }
 
 .event-card .delete {
-  margin-top: 12px;
+  margin-top: 0;
   font-size: 11px;
   padding: 6px 12px;
+}
+
+@media (max-width: 780px) {
+  .event-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 20px;
+  }
+  .event-card-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
 .detail-back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--lg-bg);
-  border: 1px solid rgba(200, 236, 255, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(200, 236, 255, 0.16);
   border-radius: 999px;
-  color: var(--lime);
+  color: #dbe8fa;
   font: 700 12px/1 var(--mono);
   letter-spacing: 0.7px;
   padding: 10px 16px;
   margin-bottom: 22px;
   backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: var(--lg-rim);
 }
 
 .detail-back:hover {
   background: var(--lime-dim);
   border-color: var(--lime-border);
+  color: var(--lime-strong);
   transform: translateX(-3px);
 }
 
 .tour-detail-head {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 18px;
-  padding: 24px 26px;
+  gap: 20px;
+  padding: 28px 30px;
   margin-bottom: 24px;
-  border-radius: var(--radius-lg);
-  background: var(--lg-bg-dark);
-  border: 1px solid rgba(200, 236, 255, 0.22);
-  box-shadow: var(--lg-rim), var(--shadow-card);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 48% 90% at 96% 0%, rgba(255, 217, 112, 0.16), transparent 64%),
+    radial-gradient(ellipse 40% 70% at 4% 100%, rgba(124, 232, 255, 0.1), transparent 60%),
+    linear-gradient(160deg, rgba(18, 28, 50, 0.88) 0%, rgba(9, 15, 30, 0.95) 100%);
+  border: 1px solid rgba(200, 236, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 54px rgba(0, 5, 18, 0.54);
   backdrop-filter: blur(22px) saturate(175%);
+  overflow: hidden;
+}
+
+.tour-detail-head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(124, 232, 255, 0.55), rgba(255, 217, 112, 0.7), transparent);
+  pointer-events: none;
+}
+
+.tour-detail-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 2px;
+  color: var(--lime);
+  text-transform: uppercase;
+  margin-bottom: 10px;
 }
 
 .tour-detail-title {
-  font: 700 clamp(32px, 4vw, 44px) / 0.98 var(--display);
+  font: 700 clamp(34px, 4.2vw, 48px) / 0.98 var(--display);
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: #fff;
 }
 
 .tour-detail-meta {
-  font-size: 13px;
-  color: #b4c7e3;
-  margin-top: 8px;
+  font-size: 13.5px;
+  color: #9cb3d2;
+  margin-top: 12px;
+  line-height: 1.6;
 }
 
 .champion-banner {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 18px 22px;
-  margin: 0 0 24px;
-  border: 1px solid rgba(255, 217, 112, 0.52);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    105deg,
-    rgba(255, 217, 112, 0.22),
-    rgba(124, 232, 255, 0.1) 55%,
-    rgba(12, 20, 38, 0.85)
-  );
+  gap: 16px;
+  padding: 20px 26px;
+  margin: 0 0 26px;
+  border: 1px solid rgba(255, 217, 112, 0.48);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse 40% 100% at 10% 50%, rgba(255, 217, 112, 0.24), transparent 70%),
+    linear-gradient(105deg, rgba(255, 217, 112, 0.14), rgba(16, 26, 48, 0.88) 58%, rgba(10, 16, 32, 0.94));
   color: var(--gold);
-  font: 700 12px/1 var(--mono);
-  letter-spacing: 1.4px;
-  box-shadow: var(--lg-rim), 0 14px 36px rgba(255, 217, 112, 0.18);
+  font: 700 11.5px/1 var(--mono);
+  letter-spacing: 1.6px;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 180, 0.36), 0 16px 40px rgba(255, 217, 112, 0.15);
   backdrop-filter: blur(20px) saturate(180%);
+  overflow: hidden;
 }
 
 .champion-banner .team-avatar {
-  width: 44px;
-  height: 44px;
-  flex-basis: 44px;
-  border-color: rgba(255, 217, 112, 0.72);
+  width: 48px;
+  height: 48px;
+  flex-basis: 48px;
+  border-color: rgba(255, 217, 112, 0.78);
+  box-shadow: 0 0 24px rgba(255, 217, 112, 0.3);
 }
 
 .champion-banner b {
-  font: 700 26px/1 var(--display);
+  font: 700 28px/1 var(--display);
   color: #fff;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
 }
 
 .champion-crown {
-  font-size: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 217, 112, 0.18);
+  border: 1px solid rgba(255, 217, 112, 0.45);
+  font-size: 20px;
   filter: drop-shadow(0 0 12px rgba(255, 217, 112, 0.75));
 }
 
