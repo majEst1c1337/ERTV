@@ -197,6 +197,7 @@
 .season-switcher {
   position: relative;
   flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .season-toggle {
@@ -741,13 +742,12 @@ a {
   display: none;
 }
 
-/* Clean borderless centered navigation (Sadnes style) */
+/* Clean borderless navigation — dead-centered on desktop */
 .nav {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  flex: 1;
+  gap: 8px;
   padding: 0;
   border-radius: 0;
   background: transparent;
@@ -757,8 +757,10 @@ a {
   -webkit-backdrop-filter: none;
   width: auto;
   max-width: none;
-  margin-right: 0;
-  position: relative;
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .nav button {
@@ -2013,12 +2015,12 @@ body.admin-mode .account {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 4px 2px;
   font-size: 15px;
   font-weight: 800;
   color: #fff;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
   white-space: nowrap;
 }
 
@@ -2084,14 +2086,28 @@ body.admin-mode .account {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
-  font: 700 11px/1 var(--mono);
-  letter-spacing: 0.6px;
-  color: #b4cae8;
-  transition: color 0.2s ease;
 }
 
-#teamsList .row.team-open:hover > span.right:last-child {
-  color: var(--lime);
+.team-open-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: #dbe6f8;
+  font: 700 11.5px/1 var(--font);
+  letter-spacing: 0.2px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--motion-out), box-shadow 0.2s ease;
+}
+
+#teamsList .row.team-open:hover .team-open-pill {
+  background: var(--lime-dim);
+  border-color: var(--lime-border);
+  color: var(--lime-strong);
+  transform: translateX(2px);
+  box-shadow: 0 4px 16px var(--lime-glow);
 }
 
 /* Avatars & Crests */
@@ -2131,7 +2147,7 @@ body.admin-mode .account {
 }
 
 .team-open:hover .team-avatar {
-  transform: scale(1.07) rotate(-2deg);
+  transform: scale(1.05);
   border-color: var(--lime-border);
   box-shadow: 0 6px 20px rgba(255, 217, 112, 0.24);
 }
@@ -4489,6 +4505,18 @@ body:not(.admin-mode) #editLineup {
     grid-template-columns: 132px minmax(100px, 1fr) 36px minmax(100px, 1fr) 140px auto auto;
     gap: 10px;
     padding: 14px 16px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .nav {
+    position: relative;
+    left: auto;
+    transform: none;
+    flex: 1;
+  }
+  .season-switcher {
+    margin-left: 0;
   }
 }
 
