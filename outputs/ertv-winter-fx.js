@@ -1,8 +1,82 @@
-/* ERTV Winter Major — Preloader, Live Mouse Parallax & Gentle Snowfall FX */
+/* ERTV 4-Season Engine — Preloader, Season Switcher, Live Mouse Parallax & Seasonal Particles */
 (() => {
   const preloader = document.getElementById('ertvPreloader');
   const home = document.querySelector('.home');
   const canvas = document.getElementById('snowCanvas');
+
+  const SEASONS = {
+    winter: { icon: '❄', label: 'Зима', themeColor: '#050914' },
+    spring: { icon: '✿', label: 'Весна', themeColor: '#080b14' },
+    summer: { icon: '☀', label: 'Лето', themeColor: '#0b0a0e' },
+    autumn: { icon: '🍂', label: 'Осень', themeColor: '#0d0908' },
+  };
+
+  let activeSeason = localStorage.getItem('ertv-season');
+  if (!SEASONS[activeSeason]) activeSeason = 'winter';
+
+  function applySeason(season, announce = false) {
+    if (!SEASONS[season]) season = 'winter';
+    activeSeason = season;
+    document.documentElement.dataset.season = season;
+    localStorage.setItem('ertv-season', season);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', SEASONS[season].themeColor);
+
+    const toggle = document.getElementById('seasonToggle');
+    if (toggle) {
+      const ico = toggle.querySelector('.season-ico');
+      const txt = toggle.querySelector('.season-lbl');
+      if (ico) ico.textContent = SEASONS[season].icon;
+      if (txt) txt.textContent = SEASONS[season].label;
+    }
+
+    document.querySelectorAll('[data-set-season]').forEach((btn) => {
+      const isMatch = btn.dataset.setSeason === season;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', String(isMatch));
+    });
+
+    initParticles();
+
+    if (announce && typeof window.toast === 'function') {
+      window.toast(`Сезон переключён: ${SEASONS[season].label}`);
+    }
+  }
+
+  /* Wire Season Switcher UI */
+  const seasonToggle = document.getElementById('seasonToggle');
+  const seasonMenu = document.getElementById('seasonMenu');
+  if (seasonToggle && seasonMenu) {
+    seasonToggle.onclick = (e) => {
+      e.stopPropagation();
+      const willOpen = seasonMenu.hidden;
+      seasonMenu.hidden = !willOpen;
+      seasonToggle.setAttribute('aria-expanded', String(willOpen));
+    };
+
+    seasonMenu.querySelectorAll('[data-set-season]').forEach((btn) => {
+      btn.onclick = () => {
+        applySeason(btn.dataset.setSeason, true);
+        seasonMenu.hidden = true;
+        seasonToggle.setAttribute('aria-expanded', 'false');
+      };
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.season-switcher')) {
+        seasonMenu.hidden = true;
+        seasonToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !seasonMenu.hidden) {
+        seasonMenu.hidden = true;
+        seasonToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   /* 1. Cinematic Split-Bracket Intro Preloader */
   if (preloader) {
@@ -37,7 +111,7 @@
     document.body.classList.add('site-ready');
   }
 
-  /* 2. Always-Alive Smooth Mouse-Position Parallax for Winter Dust2 */
+  /* 2. Background-Only Smooth Mouse Parallax */
   let targetX = 0;
   let targetY = 0;
   let currentX = 0;
@@ -66,13 +140,13 @@
     { passive: true }
   );
 
-  /* 3. Gentle, Eye-Friendly Live Snowfall Canvas */
+  /* 3. Gentle 4-Season Ambient Particle Canvas */
   const ctx = canvas ? canvas.getContext('2d') : null;
   let width = 0;
   let height = 0;
-  let flakes = [];
+  let particles = [];
 
-  function initFlakes() {
+  function initParticles() {
     if (!canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
@@ -81,28 +155,42 @@
     canvas.height = Math.floor(height * dpr);
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Subtle, comfortable density so snowfall never distracts or strains eyes
-    const count = Math.min(48, Math.max(24, Math.round(width / 32)));
-    flakes = Array.from({ length: count }, () => {
+    const baseCount = Math.min(46, Math.max(22, Math.round(width / 34)));
+    const count = activeSeason === 'autumn' || activeSeason === 'spring' ? Math.round(baseCount * 0.78) : baseCount;
+
+    particles = Array.from({ length: count }, () => {
       const depth = Math.random();
+      const autumnColors = ['#ffa447', '#e8683a', '#ffd06b', '#d94c4c'];
+      const springColors = ['#ffb7d5', '#ffd6e8', '#ff9ec7', '#fff0f6'];
       return {
         x: Math.random() * width,
         y: Math.random() * height,
-        r: 0.8 + depth * 1.7,
-        vy: 0.26 + depth * 0.52,
-        vx: (Math.random() - 0.5) * 0.25,
+        r: activeSeason === 'winter' ? 0.8 + depth * 1.7 : activeSeason === 'summer' ? 0.9 + depth * 1.6 : 2.4 + depth * 3.4,
+        vy:
+          activeSeason === 'summer'
+            ? -(0.16 + depth * 0.34)
+            : activeSeason === 'winter'
+            ? 0.26 + depth * 0.52
+            : 0.32 + depth * 0.58,
+        vx: (Math.random() - 0.5) * 0.32,
         phase: Math.random() * Math.PI * 2,
-        wobble: 0.16 + depth * 0.34,
-        alpha: 0.15 + depth * 0.38,
-        gold: Math.random() < 0.12,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.025,
+        wobble: 0.18 + depth * 0.42,
+        alpha: 0.16 + depth * 0.4,
+        gold: Math.random() < 0.14,
+        color:
+          activeSeason === 'autumn'
+            ? autumnColors[Math.floor(Math.random() * autumnColors.length)]
+            : springColors[Math.floor(Math.random() * springColors.length)],
         depth,
       };
     });
   }
 
+  applySeason(activeSeason, false);
   if (canvas && ctx) {
-    initFlakes();
-    window.addEventListener('resize', initFlakes, { passive: true });
+    window.addEventListener('resize', initParticles, { passive: true });
   }
 
   let t = 0;
@@ -121,26 +209,64 @@
         home.style.setProperty('--gx', `${(currentX * 10).toFixed(2)}px`);
       }
 
-      if (ctx && flakes.length) {
+      if (ctx && particles.length) {
         ctx.clearRect(0, 0, width, height);
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(t * 1.2 + f.phase) * f.wobble + windBias * (0.25 + f.depth * 0.65);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(t * 1.2 + p.phase) * p.wobble + windBias * (0.25 + p.depth * 0.65);
+          p.rot += p.vrot;
 
-          if (f.y > height + 8) {
-            f.y = -8;
-            f.x = Math.random() * width;
+          if (p.vy > 0 && p.y > height + 12) {
+            p.y = -12;
+            p.x = Math.random() * width;
+          } else if (p.vy < 0 && p.y < -12) {
+            p.y = height + 12;
+            p.x = Math.random() * width;
           }
-          if (f.x > width + 10) f.x = -10;
-          if (f.x < -10) f.x = width + 10;
+          if (p.x > width + 14) p.x = -14;
+          if (p.x < -14) p.x = width + 14;
 
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = f.gold
-            ? `rgba(255, 224, 145, ${(f.alpha * 0.85).toFixed(3)})`
-            : `rgba(225, 244, 255, ${f.alpha.toFixed(3)})`;
-          ctx.fill();
+          if (activeSeason === 'winter') {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.gold
+              ? `rgba(255, 224, 145, ${(p.alpha * 0.85).toFixed(3)})`
+              : `rgba(225, 244, 255, ${p.alpha.toFixed(3)})`;
+            ctx.fill();
+          } else if (activeSeason === 'summer') {
+            const pulse = 0.55 + 0.45 * Math.sin(t * 2.4 + p.phase);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.gold
+              ? `rgba(217, 250, 85, ${(p.alpha * pulse).toFixed(3)})`
+              : `rgba(255, 210, 125, ${(p.alpha * pulse).toFixed(3)})`;
+            ctx.fill();
+          } else if (activeSeason === 'spring') {
+            // Soft cherry blossom sakura petal
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = p.alpha * 0.92;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r, p.r * 0.54, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            // Tumbling autumn leaf silhouette
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = p.alpha * 0.9;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.moveTo(0, -p.r);
+            ctx.quadraticCurveTo(p.r * 0.95, 0, 0, p.r);
+            ctx.quadraticCurveTo(-p.r * 0.95, 0, 0, -p.r);
+            ctx.fill();
+            ctx.restore();
+          }
         }
       }
     }

@@ -1,32 +1,50 @@
-/* Real CS2 de_dust2_winter A-Site full-bleed Hero with live mouse-parallax depth */
+/* 4-Season CS2 Hero Maps with smooth cross-season transitions & live mouse parallax */
 .home {
-  background: #050914;
+  background: var(--bg);
   min-height: 100vh;
-  margin-top: -92px;
-  padding-top: 100px;
+  margin-top: -82px;
+  padding-top: 90px;
 }
 
 .hero-bg-layer {
   position: absolute;
   inset: -3.5%;
   z-index: -2;
-  background: #050914 url('./ertv-cs2-winter-map.jpg') center center / cover no-repeat;
-  filter: brightness(0.76) contrast(1.08) saturate(0.92);
+  background: var(--bg) var(--hero-map, url('./ertv-cs2-winter-map.jpg')) center center / cover no-repeat;
+  filter: brightness(0.76) contrast(1.08) saturate(0.94);
   transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.045);
+  transition: background-image 0.45s ease, filter 0.45s ease;
   will-change: transform;
 }
 
-/* Cinematic dark arctic contrast vignette so centered typography pops cleanly over snow */
+:root,
+:root[data-season='winter'] {
+  --hero-map: url('./ertv-cs2-winter-map.jpg');
+}
+
+:root[data-season='spring'] {
+  --hero-map: url('./ertv-spring-map.jpg');
+}
+
+:root[data-season='summer'] {
+  --hero-map: url('./ertv-summer-map.jpg');
+}
+
+:root[data-season='autumn'] {
+  --hero-map: url('./ertv-autumn-map.jpg');
+}
+
+/* Balanced cinematic contrast vignette so centered typography pops cleanly on every season */
 .home::after {
   background:
-    radial-gradient(ellipse 66% 58% at 50% 44%, rgba(5, 9, 20, 0.62) 0%, rgba(5, 9, 20, 0.34) 64%, rgba(5, 9, 20, 0.66) 100%),
+    radial-gradient(ellipse 66% 58% at 50% 44%, rgba(5, 9, 20, 0.58) 0%, rgba(5, 9, 20, 0.3) 64%, rgba(5, 9, 20, 0.66) 100%),
     linear-gradient(
       180deg,
-      rgba(5, 9, 20, 0.68) 0%,
-      rgba(5, 9, 20, 0.28) 26%,
-      rgba(5, 9, 20, 0.36) 64%,
+      rgba(5, 9, 20, 0.66) 0%,
+      rgba(5, 9, 20, 0.24) 26%,
+      rgba(5, 9, 20, 0.34) 64%,
       rgba(5, 9, 20, 0.9) 90%,
-      #050914 100%
+      var(--bg) 100%
     );
 }
 
