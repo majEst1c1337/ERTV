@@ -414,17 +414,26 @@ a {
 }
 
 /* ==========================================================================
-   TOPBAR — CLEAN SADNES-STYLE FLOATING iOS LIQUID GLASS PILL
+   TOPBAR — ULTRA-MINIMALIST BORDERLESS HEADER
    ========================================================================== */
 
 .topbar {
-  height: 92px;
-  padding: 16px 0 10px;
+  height: 82px;
+  padding: 10px 0 6px;
   position: sticky;
   top: 0;
   z-index: 40;
-  background: transparent;
-  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 9, 20, 0.76) 0%,
+    rgba(5, 9, 20, 0.44) 68%,
+    rgba(5, 9, 20, 0) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0;
+  box-shadow: none;
+  pointer-events: auto;
 }
 
 .topbar::before,
@@ -433,48 +442,24 @@ a {
 }
 
 .topin {
-  max-width: 1160px;
+  max-width: 1240px;
   height: 64px;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 6px 10px 6px 22px;
-  border-radius: 999px;
+  padding: 0 28px;
+  border-radius: 0;
   position: relative;
   z-index: 2;
   pointer-events: auto;
-  background: linear-gradient(
-    180deg,
-    rgba(22, 28, 44, 0.72) 0%,
-    rgba(11, 15, 26, 0.78) 100%
-  );
-  backdrop-filter: blur(28px) saturate(195%) brightness(1.06);
-  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(124, 232, 255, 0.14),
-    0 18px 48px rgba(0, 4, 14, 0.52);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
 }
 
-.topin::before {
-  content: '';
-  position: absolute;
-  left: 44px;
-  right: 44px;
-  top: -1px;
-  height: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(124, 232, 255, 0.55) 28%,
-    rgba(255, 217, 112, 0.6) 52%,
-    rgba(124, 232, 255, 0.45) 76%,
-    transparent 100%
-  );
-}
-
+.topin::before,
 .topin::after {
   display: none;
 }
