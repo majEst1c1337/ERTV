@@ -116,11 +116,9 @@
         currentX += (targetX + idleX - currentX) * 0.065;
         currentY += (targetY + idleY - currentY) * 0.065;
 
-        home.style.setProperty('--px', `${(-currentX * 22).toFixed(2)}px`);
-        home.style.setProperty('--py', `${(-currentY * 14).toFixed(2)}px`);
+        home.style.setProperty('--px', `${(-currentX * 24).toFixed(2)}px`);
+        home.style.setProperty('--py', `${(-currentY * 16).toFixed(2)}px`);
         home.style.setProperty('--gx', `${(currentX * 10).toFixed(2)}px`);
-        home.style.setProperty('--cx', `${(currentX * 6).toFixed(2)}px`);
-        home.style.setProperty('--cy', `${(currentY * 5).toFixed(2)}px`);
       }
 
       if (ctx && flakes.length) {
