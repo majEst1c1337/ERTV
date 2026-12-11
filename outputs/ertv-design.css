@@ -180,90 +180,234 @@ a {
 }
 
 /* ==========================================================================
-   TOPBAR — iOS LIQUID GLASS + HOLIDAY GARLAND ACCENT
+   INTRO PRELOADER (sadnes.tech split-bracket inspiration + Winter Liquid Glass)
    ========================================================================== */
 
-.topbar {
-  height: 82px;
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: linear-gradient(
-    180deg,
-    rgba(14, 24, 46, 0.62) 0%,
-    rgba(8, 14, 28, 0.56) 100%
-  );
-  backdrop-filter: blur(28px) saturate(200%) brightness(1.07);
-  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.07);
-  border-bottom: 1px solid rgba(200, 236, 255, 0.2);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -1px 0 rgba(124, 232, 255, 0.16),
-    0 14px 40px rgba(0, 6, 20, 0.45);
+.ertv-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 42%, rgba(124, 232, 255, 0.12), transparent 62%),
+    radial-gradient(ellipse 50% 44% at 50% 56%, rgba(255, 217, 112, 0.1), transparent 62%),
+    #050914;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
+  cursor: pointer;
 }
 
-/* Custom festive pine garland & warm micro-lights woven along top edge */
-.topbar::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0 auto 0;
-  height: 92px;
+.ertv-preloader.is-leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  filter: blur(10px);
   pointer-events: none;
-  z-index: 0;
-  background: url('./ertv-holiday-garland.jpg') center top / 1180px auto repeat-x;
-  mix-blend-mode: screen;
-  opacity: 0.44;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.7) 44%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.7) 44%, transparent 100%);
 }
 
-/* Luminous frost-gold bottom refraction hairline */
-.topbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1.5px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(124, 232, 255, 0.55) 22%,
-    rgba(255, 217, 112, 0.65) 50%,
-    rgba(124, 232, 255, 0.55) 78%,
-    transparent 100%
-  );
+.ertv-preloader.is-hidden {
+  display: none !important;
 }
 
-.topin {
-  height: 100%;
+.preloader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 28px 40px;
+}
+
+.preloader-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.preloader-bracket {
+  font: 700 54px/1 var(--mono);
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.preloader-bracket.left {
+  color: var(--ice);
+  text-shadow: 0 0 28px rgba(124, 232, 255, 0.65);
+  animation: bracket-left-open 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.preloader-bracket.right {
+  color: var(--lime);
+  text-shadow: 0 0 28px rgba(255, 217, 112, 0.65);
+  animation: bracket-right-open 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.preloader-wordmark {
   display: flex;
   align-items: center;
   gap: 10px;
+  font: 700 clamp(44px, 6vw, 66px) / 0.9 var(--display);
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow: 0 8px 34px rgba(0, 8, 26, 0.8);
+  animation: preloader-word-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.preloader-wordmark b {
+  color: var(--lime);
+  text-shadow: 0 0 30px rgba(255, 217, 112, 0.55);
+}
+
+.preloader-bar {
+  width: min(240px, 64vw);
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(200, 236, 255, 0.18);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.preloader-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ice), var(--lime-strong), var(--lime));
+  box-shadow: 0 0 16px rgba(255, 217, 112, 0.65);
+  animation: preloader-fill 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+
+.preloader-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 2.6px;
+  color: #a8c2e4;
+  text-transform: uppercase;
+  animation: preloader-word-in 0.7s ease 0.35s both;
+}
+
+.preloader-sub span {
+  color: var(--lime);
+}
+
+@keyframes bracket-left-open {
+  0% {
+    opacity: 0;
+    transform: translateX(44px) scale(0.7);
+  }
+  45% {
+    opacity: 1;
+    transform: translateX(26px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes bracket-right-open {
+  0% {
+    opacity: 0;
+    transform: translateX(-44px) scale(0.7);
+  }
+  45% {
+    opacity: 1;
+    transform: translateX(-26px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes preloader-word-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(6px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes preloader-fill {
+  0% {
+    width: 0%;
+  }
+  65% {
+    width: 78%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   TOPBAR — FLOATING iOS LIQUID GLASS PILL (sadnes.tech inspiration)
+   ========================================================================== */
+
+.topbar {
+  height: 96px;
+  padding: 14px 0 10px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: transparent;
+  pointer-events: none;
+}
+
+.topbar::before,
+.topbar::after {
+  display: none;
+}
+
+.topin {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 18px;
+  border-radius: 999px;
   position: relative;
   z-index: 2;
+  pointer-events: auto;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(20, 36, 68, 0.62) 48%,
+    rgba(9, 16, 34, 0.72) 100%
+  );
+  backdrop-filter: blur(30px) saturate(210%) brightness(1.08);
+  -webkit-backdrop-filter: blur(30px) saturate(210%) brightness(1.08);
+  border: 1px solid rgba(215, 240, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(124, 232, 255, 0.22),
+    0 18px 46px rgba(0, 6, 22, 0.56);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   white-space: nowrap;
-  padding: 7px 14px 7px 12px;
-  border-radius: 16px;
-  background: var(--lg-bg);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: var(--lg-rim), 0 8px 22px rgba(0, 6, 20, 0.34);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  transition: transform 0.22s var(--motion-out), border-color 0.22s ease, box-shadow 0.22s ease;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: transform 0.22s var(--motion-out), opacity 0.2s ease;
 }
 
 .brand:hover {
   transform: translateY(-1px);
-  border-color: rgba(255, 217, 112, 0.45);
-  box-shadow: var(--lg-rim), 0 10px 26px rgba(255, 217, 112, 0.16);
+  opacity: 0.94;
 }
 
 .logo {
@@ -689,7 +833,8 @@ body.admin-mode .account {
 .screen {
   display: none;
   min-height: calc(100vh - 154px);
-  padding: 36px 0 72px;
+  padding: 26px 0 72px;
+  will-change: opacity, transform, filter;
 }
 
 .screen#view-home {
@@ -698,15 +843,20 @@ body.admin-mode .account {
 
 .screen.active {
   display: block;
-  view-transition-name: ertv-page;
-  animation: screen-arrive 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: screen-arrive 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.screen.is-leaving {
+  display: block;
+  pointer-events: none;
+  animation: screen-leave 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 @keyframes screen-arrive {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.994);
-    filter: blur(4px);
+    transform: translate3d(0, 16px, 0) scale(0.992);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
@@ -715,17 +865,16 @@ body.admin-mode .account {
   }
 }
 
-::view-transition-old(ertv-page) {
-  animation: page-leave 0.16s ease both;
-}
-::view-transition-new(ertv-page) {
-  animation: screen-arrive 0.36s var(--motion-out) both;
-}
-@keyframes page-leave {
+@keyframes screen-leave {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
   to {
     opacity: 0;
-    transform: translateY(-4px);
-    filter: blur(2px);
+    transform: translate3d(0, -10px, 0) scale(0.994);
+    filter: blur(4px);
   }
 }
 
@@ -734,44 +883,34 @@ body.admin-mode .account {
    ========================================================================== */
 
 .home {
-  min-height: calc(100vh - 82px);
+  min-height: 100vh;
   display: flex;
   align-items: center;
+  justify-content: center;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   --px: 0px;
   --py: 0px;
-  --ax: 0px;
-  --ay: 0px;
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-}
-
-/* Living Mouse-Parallax Background Layer */
-.hero-bg-layer {
-  position: absolute;
-  inset: -6%;
-  z-index: -2;
-  background: #050914 url('./ertv-winter-dust2.jpg') center 52% / cover no-repeat;
-  transform: translate3d(var(--px), var(--py), 0) scale(1.07);
-  will-change: transform;
-  transition: filter 0.3s ease;
+  --gx: 0px;
+  --cx: 0px;
+  --cy: 0px;
 }
 
 /* Delicate frosted spruce & warm fairy lights along hero top */
 .hero-garland {
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 150px;
+  inset: -4px -3% auto -3%;
+  height: 155px;
   z-index: 2;
   pointer-events: none;
-  background: url('./ertv-holiday-garland.jpg') center top / min(1480px, 105vw) auto no-repeat;
+  background: url('./ertv-holiday-garland.jpg') center top / min(1540px, 108vw) auto no-repeat;
   mix-blend-mode: screen;
-  opacity: 0.58;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 52%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 52%, transparent 100%);
-  transform: translate3d(calc(var(--px) * -0.35), 0, 0);
+  opacity: 0.62;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.72) 50%, transparent 100%);
+  transform: translate3d(var(--gx), 0, 0);
+  will-change: transform;
 }
 
 .home::before {
@@ -779,13 +918,13 @@ body.admin-mode .account {
   position: absolute;
   inset: 0;
   z-index: 0;
-  opacity: 0.2;
+  opacity: 0.14;
   background-image:
-    linear-gradient(rgba(186, 228, 255, 0.065) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(186, 228, 255, 0.065) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: linear-gradient(100deg, transparent 22%, #000 72%, transparent 100%);
-  animation: arena-grid-drift 34s linear infinite;
+    linear-gradient(rgba(186, 228, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(186, 228, 255, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 68% 60% at 50% 45%, #000 20%, transparent 80%);
+  animation: arena-grid-drift 36s linear infinite;
 }
 
 .home::after {
@@ -802,115 +941,198 @@ body.admin-mode .account {
   width: 100%;
 }
 
+/* Centered sadnes.tech-inspired focal hero */
 .home-content {
-  max-width: min(600px, 53%);
-  padding: 72px 0 64px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 58px 0 54px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   position: relative;
   z-index: 3;
+  transform: translate3d(var(--cx), var(--cy), 0);
+  will-change: transform;
 }
 
-/* Liquid Glass Eyebrow Pill */
-.eyebrow {
+/* Minimalist glowing 4-point star kicker (replaces boxed eyebrow pill) */
+.hero-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 15px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 230, 160, 0.4);
-  background: linear-gradient(135deg, rgba(255, 217, 112, 0.16), rgba(124, 232, 255, 0.1));
-  box-shadow: var(--lg-rim), 0 8px 24px rgba(0, 6, 20, 0.36);
-  font: 700 11px/1 var(--mono);
-  letter-spacing: 2px;
-  color: var(--lime-strong);
+  gap: 12px;
+  font: 700 11.5px/1 var(--mono);
+  letter-spacing: 3.2px;
   text-transform: uppercase;
-  backdrop-filter: blur(18px) saturate(185%);
-  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  color: var(--ice-soft);
+  text-shadow: 0 2px 18px rgba(0, 8, 24, 0.9);
+  margin-bottom: 18px;
 }
 
-.eyebrow::before {
-  content: '❄';
+.hero-kicker i {
+  font-style: normal;
+  color: var(--lime);
   font-size: 13px;
-  color: var(--ice);
-  text-shadow: 0 0 12px var(--ice);
-  animation: arena-live 2.2s ease-in-out infinite;
+  text-shadow: 0 0 14px rgba(255, 217, 112, 0.8);
 }
 
 .home-content h1 {
-  font: 700 clamp(50px, 6.2vw, 88px) / 0.96 var(--display);
-  margin: 22px 0 20px;
+  font: 700 clamp(54px, 7.6vw, 102px) / 0.92 var(--display);
+  margin: 0 0 22px;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: -0.015em;
   color: #f8fbff;
-  text-shadow: 0 14px 44px rgba(0, 6, 20, 0.78);
+  text-shadow: 0 14px 60px rgba(0, 6, 20, 0.92);
   animation: hero-copy-in 0.75s var(--motion-out) both;
 }
 
 .home-content h1 span {
   display: inline-block;
-  background: linear-gradient(110deg, #fff4c8 0%, #ffd970 50%, #9eeeff 100%);
+  background: linear-gradient(112deg, #fff5cc 0%, #ffd970 48%, #9beeff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 28px rgba(255, 217, 112, 0.28));
+  filter: drop-shadow(0 0 34px rgba(255, 217, 112, 0.32));
 }
 
 .home p {
-  color: #d6e4f8;
-  max-width: 520px;
-  line-height: 1.72;
-  font-size: 16px;
+  color: #dce9fa;
+  max-width: 580px;
+  line-height: 1.7;
+  font-size: 16.5px;
   font-weight: 500;
-  margin: 0;
-  text-shadow: 0 2px 16px rgba(0, 6, 20, 0.8);
+  margin: 0 auto;
+  text-shadow: 0 2px 20px rgba(0, 6, 20, 0.95);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  justify-content: center;
+  gap: 14px;
   margin-top: 32px;
 }
 
 .actions .primary,
 .actions .secondary {
-  padding: 14px 25px;
+  padding: 15px 28px;
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.55px;
   border-radius: 999px;
 }
 
-.home-foot {
+/* Subtle sadnes.tech-inspired glowing chevron divider */
+.hero-cue {
+  margin: 34px 0 26px;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 42px;
-  padding: 10px 17px;
-  border-radius: 999px;
-  border: 1px solid rgba(210, 238, 255, 0.22);
-  background: var(--lg-bg);
-  box-shadow: var(--lg-rim), 0 10px 26px rgba(0, 6, 20, 0.36);
-  backdrop-filter: blur(20px) saturate(185%);
-  -webkit-backdrop-filter: blur(20px) saturate(185%);
-  font: 700 11px/1 var(--mono);
-  color: #c2daf5;
-  letter-spacing: 1.8px;
+  gap: 14px;
+  color: var(--lime);
+  opacity: 0.85;
+  font-size: 13px;
 }
 
-.home-content > .eyebrow,
-.home-content > p,
-.home-content > .actions,
-.home-content > .home-foot {
-  animation: hero-copy-in 0.7s var(--motion-out) both;
+.hero-cue::before,
+.hero-cue::after {
+  content: '';
+  width: 64px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 217, 112, 0.55), transparent);
 }
-.home-content > p {
-  animation-delay: 0.08s;
+
+/* Bespoke 3-card Liquid Glass Feature Medallions (replaces old small pills) */
+.hero-pillars {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  text-align: left;
+  animation: hero-copy-in 0.85s var(--motion-out) 0.18s both;
 }
-.home-content > .actions {
-  animation-delay: 0.16s;
+
+.hero-pillar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(16, 30, 58, 0.62) 55%,
+    rgba(8, 15, 32, 0.72) 100%
+  );
+  border: 1px solid rgba(210, 238, 255, 0.22);
+  box-shadow: var(--lg-rim), 0 14px 34px rgba(0, 6, 20, 0.44);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  color: inherit;
+  text-align: left;
+  transition: transform 0.26s var(--motion-out), border-color 0.24s ease, box-shadow 0.26s ease, background 0.26s ease;
 }
-.home-content > .home-foot {
-  animation-delay: 0.24s;
+
+.hero-pillar:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 217, 112, 0.52);
+  background: linear-gradient(
+    150deg,
+    rgba(255, 217, 112, 0.16) 0%,
+    rgba(22, 40, 74, 0.72) 58%,
+    rgba(10, 18, 36, 0.8) 100%
+  );
+  box-shadow: var(--lg-rim), 0 18px 42px rgba(0, 6, 22, 0.58), 0 0 24px rgba(255, 217, 112, 0.14);
+}
+
+.hero-pillar-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 217, 112, 0.28), rgba(124, 232, 255, 0.12) 70%);
+  border: 1px solid rgba(255, 230, 160, 0.4);
+  color: var(--lime-strong);
+  font-size: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 18px rgba(255, 217, 112, 0.22);
+}
+
+.hero-pillar-copy {
+  min-width: 0;
+}
+
+.hero-pillar-copy b {
+  display: block;
+  font: 700 18px/1.1 var(--display);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.hero-pillar-copy span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #b4c9e6;
+  line-height: 1.45;
+}
+
+/* Keep eyebrow class sleek inside auth modal */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 2px;
+  color: var(--lime);
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: '✦';
+  font-size: 12px;
+  color: var(--ice);
 }
 
 /* Right Tactical Arena Emblem with Counter-Parallax */
@@ -3704,12 +3926,13 @@ body:not(.admin-mode) #editLineup {
 @media (max-width: 1080px) {
   .topbar {
     height: auto;
-    min-height: 72px;
+    padding: 10px 0;
   }
   .topin {
+    height: auto;
+    border-radius: 26px;
     flex-wrap: wrap;
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding: 10px 14px;
   }
   .nav {
     order: 4;
@@ -3722,13 +3945,9 @@ body:not(.admin-mode) #editLineup {
   .team-search {
     margin-left: auto;
   }
-  .home-content {
+  .hero-pillars {
+    grid-template-columns: 1fr;
     max-width: 520px;
-  }
-  .home-arena {
-    right: 14px;
-    width: 42vw;
-    opacity: 0.85;
   }
   .profile-hero {
     grid-template-columns: 1fr;
@@ -3907,22 +4126,7 @@ body:not(.admin-mode) #editLineup {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    view-transition-name: none !important;
-  }
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-  .hero-bg-layer,
-  .home-arena,
-  .hero-garland {
-    transform: none !important;
+  .home::before {
+    animation: none;
   }
 }

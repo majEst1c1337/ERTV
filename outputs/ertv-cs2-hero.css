@@ -1,64 +1,52 @@
-/* Winter CS2 Dust2 Hero lighting, depth vignette & festive glow */
+/* Full-bleed uncropped Winter CS2 Dust2 Hero with live mouse-parallax depth */
 .home {
   background: #050914;
+  min-height: 100vh;
+  margin-top: -96px;
+  padding-top: 104px;
 }
 
+.hero-bg-layer {
+  position: absolute;
+  inset: -3.5%;
+  z-index: -2;
+  background: #050914 url('./ertv-winter-dust2.jpg') center center / cover no-repeat;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.045);
+  will-change: transform;
+}
+
+/* Balanced atmospheric shading: full Dust2 architecture visible, razor-sharp centered copy */
 .home::after {
   background:
-    radial-gradient(ellipse 46% 52% at 75% 48%, rgba(255, 217, 112, 0.14), transparent 68%),
-    radial-gradient(ellipse 48% 55% at 18% 22%, rgba(124, 232, 255, 0.14), transparent 65%),
+    radial-gradient(ellipse 64% 56% at 50% 42%, rgba(5, 9, 20, 0.56) 0%, rgba(5, 9, 20, 0.22) 65%, rgba(5, 9, 20, 0.58) 100%),
+    radial-gradient(ellipse 46% 42% at 72% 46%, rgba(255, 217, 112, 0.14), transparent 70%),
+    radial-gradient(ellipse 46% 44% at 24% 24%, rgba(124, 232, 255, 0.13), transparent 68%),
     linear-gradient(
-      92deg,
-      rgba(5, 9, 20, 0.96) 0%,
-      rgba(5, 9, 20, 0.9) 24%,
-      rgba(5, 9, 20, 0.72) 44%,
-      rgba(5, 9, 20, 0.36) 64%,
-      rgba(5, 9, 20, 0.14) 84%,
-      rgba(5, 9, 20, 0.44) 100%
-    ),
-    linear-gradient(
-      0deg,
-      #050914 0%,
-      rgba(5, 9, 20, 0.28) 20%,
-      transparent 66%,
-      rgba(5, 9, 20, 0.52) 100%
+      180deg,
+      rgba(5, 9, 20, 0.62) 0%,
+      rgba(5, 9, 20, 0.18) 28%,
+      rgba(5, 9, 20, 0.28) 64%,
+      rgba(5, 9, 20, 0.88) 90%,
+      #050914 100%
     );
 }
 
-.arena-core strong {
-  text-shadow: 0 8px 30px rgba(5, 9, 20, 0.92), 0 0 42px rgba(255, 217, 112, 0.35);
-}
-
 @media (max-width: 1080px) {
-  .hero-bg-layer {
-    background-position: 64% 52%;
+  .home {
+    margin-top: -124px;
+    padding-top: 132px;
   }
-  .home::after {
-    background:
-      linear-gradient(
-        102deg,
-        rgba(5, 9, 20, 0.95) 0%,
-        rgba(5, 9, 20, 0.86) 34%,
-        rgba(5, 9, 20, 0.56) 66%,
-        rgba(5, 9, 20, 0.26) 100%
-      ),
-      linear-gradient(0deg, #050914 0%, transparent 32%, transparent 74%, rgba(5, 9, 20, 0.52) 100%);
+  .hero-bg-layer {
+    background-position: 60% center;
   }
 }
 
 @media (max-width: 720px) {
-  .hero-bg-layer {
-    background-position: 66% bottom;
+  .home {
+    margin-top: -148px;
+    padding-top: 152px;
   }
-  .home::after {
-    background: linear-gradient(
-      180deg,
-      rgba(5, 9, 20, 0.96) 8%,
-      rgba(5, 9, 20, 0.86) 40%,
-      rgba(5, 9, 20, 0.68) 58%,
-      rgba(5, 9, 20, 0.34) 78%,
-      rgba(5, 9, 20, 0.28) 88%,
-      #050914 100%
-    );
+  .hero-bg-layer {
+    background-position: 62% center;
   }
 }
