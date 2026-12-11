@@ -169,6 +169,72 @@ a {
   background: rgba(255, 217, 112, 0.45);
 }
 
+/* Delicate Scandinavian-style twinkling micro-LED fairy lights along the very top edge */
+.winter-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 45;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 2vw;
+  overflow: hidden;
+}
+
+.winter-lights::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 20' preserveAspectRatio='none'%3E%3Cpath d='M0,2 Q60,15 120,2 Q180,15 240,2' fill='none' stroke='rgba(195,228,255,0.22)' stroke-width='1'/%3E%3C/svg%3E") left top / 240px 18px repeat-x;
+}
+
+.winter-lights i {
+  position: relative;
+  width: 5px;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: #ffe699;
+  box-shadow: 0 0 10px 2px rgba(255, 217, 112, 0.75), 0 0 22px 4px rgba(255, 217, 112, 0.25);
+  animation: bulb-twinkle 3.6s ease-in-out infinite;
+}
+
+.winter-lights i:nth-child(odd) {
+  margin-top: 12px;
+}
+
+.winter-lights i:nth-child(3n) {
+  background: #a6f0ff;
+  box-shadow: 0 0 10px 2px rgba(124, 232, 255, 0.78), 0 0 22px 4px rgba(124, 232, 255, 0.26);
+  animation-duration: 4.4s;
+  animation-delay: -1.4s;
+}
+
+.winter-lights i:nth-child(4n) {
+  background: #fff6d6;
+  animation-duration: 3.1s;
+  animation-delay: -2.2s;
+}
+
+.winter-lights i:nth-child(5n) {
+  animation-delay: -0.7s;
+}
+
+@keyframes bulb-twinkle {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.76);
+  }
+}
 /* Global subtle snowfall canvas */
 .snow-canvas {
   position: fixed;
@@ -431,11 +497,15 @@ a {
   content: '';
   width: 24px;
   height: 24px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #fff1ba 0%, var(--lime) 55%, var(--ice) 100%);
-  box-shadow: 0 0 16px rgba(255, 217, 112, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transform: skewX(-10deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='2' x2='22' y2='22' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23c4f4ff'/%3E%3Cstop offset='52%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23ffd970'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07' stroke='url(%23g)' stroke-width='1.7' stroke-linecap='round'/%3E%3Cpath d='M9.5 4.2L12 6.6l2.5-2.4M9.5 19.8L12 17.4l2.5 2.4M4.2 9.5L6.6 12l-2.4 2.5M19.8 9.5L17.4 12l2.4 2.5' stroke='url(%23g)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='2.3' fill='%23ffd970'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 10px rgba(124, 232, 255, 0.55));
+  transition: transform 0.6s var(--motion-out), filter 0.3s ease;
   flex-shrink: 0;
+}
+
+.brand:hover::before {
+  transform: rotate(60deg) scale(1.06);
+  filter: drop-shadow(0 0 14px rgba(255, 217, 112, 0.72));
 }
 
 .brand:hover {
@@ -1476,13 +1546,27 @@ body.admin-mode .account {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(124, 232, 255, 0.6),
-    rgba(255, 217, 112, 0.65),
-    rgba(124, 232, 255, 0.45),
+    rgba(124, 232, 255, 0.65),
+    rgba(255, 217, 112, 0.7),
+    rgba(124, 232, 255, 0.5),
     transparent
   );
   pointer-events: none;
   z-index: 2;
+}
+
+/* Subtle crystalline frost corner filigree on cards */
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 110px;
+  height: 110px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.22;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cpath d='M120 0L68 52M120 26L86 60M94 0L60 34M104 16l-16-2 2 16M88 32l-14-2 2 14M108 38l-10-1 1 10M82 12l-10-1 1 10' stroke='%23bcefff' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='100' cy='20' r='1.8' fill='%23ffd970'/%3E%3Ccircle cx='78' cy='42' r='1.3' fill='%23ffffff'/%3E%3C/svg%3E") right top / contain no-repeat;
 }
 
 .empty {
