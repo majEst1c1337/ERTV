@@ -442,12 +442,14 @@ a {
 }
 
 .topin {
-  max-width: 1240px;
+  max-width: none;
+  width: 100%;
   height: 64px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 28px;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 clamp(20px, 3.6vw, 56px);
   border-radius: 0;
   position: relative;
   z-index: 2;
@@ -521,7 +523,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 10px;
   flex: 1;
   padding: 0;
   border-radius: 0;
@@ -851,43 +853,48 @@ body.admin-mode .account {
 .social-links {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
 }
 
 .social-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  color: rgba(226, 236, 252, 0.72);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: color 0.2s ease, background 0.2s ease, transform 0.2s var(--motion-out);
+  color: rgba(230, 240, 255, 0.78);
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s var(--motion-out), box-shadow 0.2s ease;
+}
+
+.social-links a svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  display: block;
 }
 
 .social-links a:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   color: #fff;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: none;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .social-links a[href*='discord']:hover {
-  color: #b7c4ff;
-  background: rgba(88, 101, 242, 0.18);
+  color: #a3b3ff;
+  background: rgba(88, 101, 242, 0.24);
+  box-shadow: 0 6px 18px rgba(88, 101, 242, 0.28);
 }
 
 .social-links a[href*='t.me']:hover {
-  color: #9be8ff;
-  background: rgba(42, 171, 238, 0.18);
+  color: #8ee4ff;
+  background: rgba(42, 171, 238, 0.24);
+  box-shadow: 0 6px 18px rgba(42, 171, 238, 0.28);
 }
 
 /* ==========================================================================
@@ -4136,8 +4143,8 @@ body:not(.admin-mode) #editLineup {
     justify-content: center;
   }
   .social-links a {
-    flex: 1;
-    height: 36px;
+    width: 38px;
+    height: 38px;
   }
   .account {
     padding: 9px 12px;
