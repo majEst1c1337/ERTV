@@ -1,52 +1,51 @@
-/* Full-bleed uncropped Winter CS2 Dust2 Hero with live mouse-parallax depth */
+/* Real CS2 de_dust2_winter A-Site full-bleed Hero with live mouse-parallax depth */
 .home {
   background: #050914;
   min-height: 100vh;
-  margin-top: -96px;
-  padding-top: 104px;
+  margin-top: -92px;
+  padding-top: 100px;
 }
 
 .hero-bg-layer {
   position: absolute;
   inset: -3.5%;
   z-index: -2;
-  background: #050914 url('./ertv-winter-dust2.jpg') center center / cover no-repeat;
+  background: #050914 url('./ertv-cs2-winter-map.jpg') center center / cover no-repeat;
+  filter: brightness(0.76) contrast(1.08) saturate(0.92);
   transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.045);
   will-change: transform;
 }
 
-/* Balanced atmospheric shading: full Dust2 architecture visible, razor-sharp centered copy */
+/* Cinematic dark arctic contrast vignette so centered typography pops cleanly over snow */
 .home::after {
   background:
-    radial-gradient(ellipse 64% 56% at 50% 42%, rgba(5, 9, 20, 0.56) 0%, rgba(5, 9, 20, 0.22) 65%, rgba(5, 9, 20, 0.58) 100%),
-    radial-gradient(ellipse 46% 42% at 72% 46%, rgba(255, 217, 112, 0.14), transparent 70%),
-    radial-gradient(ellipse 46% 44% at 24% 24%, rgba(124, 232, 255, 0.13), transparent 68%),
+    radial-gradient(ellipse 66% 58% at 50% 44%, rgba(5, 9, 20, 0.62) 0%, rgba(5, 9, 20, 0.34) 64%, rgba(5, 9, 20, 0.66) 100%),
     linear-gradient(
       180deg,
-      rgba(5, 9, 20, 0.62) 0%,
-      rgba(5, 9, 20, 0.18) 28%,
-      rgba(5, 9, 20, 0.28) 64%,
-      rgba(5, 9, 20, 0.88) 90%,
+      rgba(5, 9, 20, 0.68) 0%,
+      rgba(5, 9, 20, 0.28) 26%,
+      rgba(5, 9, 20, 0.36) 64%,
+      rgba(5, 9, 20, 0.9) 90%,
       #050914 100%
     );
 }
 
 @media (max-width: 1080px) {
   .home {
-    margin-top: -124px;
-    padding-top: 132px;
+    margin-top: -120px;
+    padding-top: 128px;
   }
   .hero-bg-layer {
-    background-position: 60% center;
+    background-position: 54% center;
   }
 }
 
 @media (max-width: 720px) {
   .home {
-    margin-top: -148px;
-    padding-top: 152px;
+    margin-top: -144px;
+    padding-top: 148px;
   }
   .hero-bg-layer {
-    background-position: 62% center;
+    background-position: 52% center;
   }
 }
