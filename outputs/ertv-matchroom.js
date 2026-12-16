@@ -9,8 +9,60 @@
   let activeMatchId = null;
   let activeVirtualMatch = null;
   let activeMapIndex = -1; // -1 = All Maps (or first map if only 1)
+  let activeShotIndex = 0;
   let pendingImport = null; // { sourceUrl, map, scoreA, scoreB, rows: [...] }
   let pendingFocusOutcome = false;
+
+  function compressMatchScreenshot(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !String(file.type || '').startsWith('image/')) {
+        reject(new Error('Выберите изображение (PNG, JPG или WebP)'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Не удалось прочитать изображение'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Не удалось открыть изображение'));
+        img.onload = () => {
+          const maxW = 1440;
+          const maxH = 1200;
+          const scale = Math.min(1, maxW / Math.max(1, img.width), maxH / Math.max(1, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          let dataUrl = canvas.toDataURL('image/webp', 0.82);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          }
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function openShotLightbox(src, caption) {
+    let lb = $('#csShotLightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'csShotLightbox';
+      lb.className = 'cs-lightbox';
+      lb.innerHTML = '<button type="button" class="cs-lightbox-close" aria-label="Закрыть">×</button><img alt="Скриншот CyberShoke"><div class="cs-lightbox-cap"></div>';
+      document.body.appendChild(lb);
+      lb.onclick = (e) => {
+        if (e.target === lb || e.target.classList.contains('cs-lightbox-close')) {
+          lb.classList.remove('show');
+        }
+      };
+    }
+    lb.querySelector('img').src = src;
+    lb.querySelector('.cs-lightbox-cap').textContent = caption || 'Статистика матча CyberShoke';
+    lb.classList.add('show');
+  }
   let matchRequestsCache = [];
   let matchRequestsTableMissing = false;
   let matchRequestsLoadedFor = null;
@@ -655,6 +707,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
     activeMatchId = matchId;
     activeVirtualMatch = null;
     activeMapIndex = -1;
+    activeShotIndex = 0;
     pendingImport = null;
     pendingFocusOutcome = !!opts.focusOutcome;
     api().go('match');
@@ -977,7 +1030,77 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       `;
     };
 
-    let boardHtml = '';
+    const csShots = Array.isArray(match.cybershokeShots) ? match.cybershokeShots : [];
+    if (activeShotIndex >= csShots.length) activeShotIndex = 0;
+    const csMatchId = csUrl ? extractCyberShokeMatchId(csUrl) : '';
+
+    const csHubHtml = `
+      <section class="cs-hub-card">
+        <div class="cs-hub-head">
+          <div class="cs-hub-brand">
+            <span class="cs-hub-bolt">⚡</span>
+            <div>
+              <div class="cs-hub-title">CYBERSHOKE ${csMatchId ? `· МАТЧ #${esc(csMatchId)}` : '· СТАТИСТИКА МАТЧА'}</div>
+              <div class="cs-hub-sub">${
+                csShots.length
+                  ? 'Скриншот таблицы матча прямо с CyberShoke — нажми на картинку, чтобы приблизить.'
+                  : csUrl
+                    ? 'Матч привязан к платформе CyberShoke — открой подробную статистику, дуэли и 2D/3D повтор.'
+                    : 'Здесь отображается превью и ссылка на историю матча на CyberShoke.'
+              }</div>
+            </div>
+          </div>
+          ${
+            csUrl
+              ? `<a class="cs-hub-open-btn" href="${esc(csUrl)}" target="_blank" rel="noopener noreferrer">▶ ОТКРЫТЬ НА CYBERSHOKE ↗</a>`
+              : ''
+          }
+        </div>
+
+        ${
+          csShots.length
+            ? `<div class="cs-shots-viewer">
+                ${
+                  csShots.length > 1
+                    ? `<div class="cs-shot-tabs">
+                        ${csShots
+                          .map(
+                            (sh, idx) => `<button type="button" class="mroom-maptab ${idx === activeShotIndex ? 'active' : ''}" data-cs-shot-tab="${idx}">${esc(sh.label || `Скриншот ${idx + 1}`)}</button>`
+                          )
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+                <div class="cs-shot-frame" id="csShotZoomTrigger" title="Нажми, чтобы открыть на весь экран">
+                  <img src="${esc(csShots[activeShotIndex].dataUrl)}" alt="${esc(csShots[activeShotIndex].label || 'Статистика матча CyberShoke')}">
+                  <span class="cs-shot-zoom-pill">🔍 НА ВЕСЬ ЭКРАН</span>
+                </div>
+                <div class="cs-shot-foot">
+                  <span class="hltv-mono" style="color:#96b5dd;font-size:12px">${esc(csShots[activeShotIndex].label || 'Таблица матча CyberShoke')}</span>
+                  <button type="button" class="hltv-mini-btn danger admin-only" data-del-shot="${esc(csShots[activeShotIndex].id)}">Удалить скриншот ×</button>
+                </div>
+              </div>`
+            : `<div class="cs-hub-preview">
+                <div class="cs-hub-preview-visual">
+                  <div class="cs-hub-preview-chip">CYBERSHOKE.NET${csMatchId ? ` / MATCH #${esc(csMatchId)}` : ''}</div>
+                  <div class="cs-hub-preview-teams">${esc(homeName)} <span style="color:#ffd970">VS</span> ${esc(awayName)}</div>
+                  <div class="cs-hub-preview-hint">${
+                    csUrl
+                      ? 'Вся статистика раундов, карта, дуэли и повтор доступны на странице матча CyberShoke.'
+                      : 'Ссылка на матч CyberShoke и скриншот статистики появятся после загрузки владельцем.'
+                  }</div>
+                  ${
+                    csUrl
+                      ? `<a class="addbtn" href="${esc(csUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;margin-top:6px">ПЕРЕЙТИ НА СТРАНИЦУ МАТЧА CYBERSHOKE ↗</a>`
+                      : ''
+                  }
+                </div>
+              </div>`
+        }
+      </section>
+    `;
+
+    let boardHtml = csHubHtml;
     if (currentMapView) {
       const board = computeDisplayBoard(currentMapView);
       const aWin = currentMapView.scoreA > currentMapView.scoreB ? true : currentMapView.scoreA < currentMapView.scoreB ? false : null;
@@ -1028,22 +1151,12 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           : '';
 
       boardHtml = `
+        ${csHubHtml}
         ${mapTabsHtml}
         ${delActiveMapBtn}
         ${mvpHtml}
         ${renderTeamBoard(homeTeam, homeName, board.teamA, currentMapView.scoreA, aWin)}
         ${renderTeamBoard(awayTeam, awayName, board.teamB, currentMapView.scoreB, bWin)}
-      `;
-    } else {
-      boardHtml = `
-        <div class="hltv-empty-box" style="margin-top:20px">
-          <b>Статистика игроков для этого матча ещё не загружена</b>
-          ${
-            api().isAdmin()
-              ? 'Вставь данные матча с CyberShoke или заполни таблицу вручную в панели ниже — и зрители смогут смотреть полную статистику матча.'
-              : 'Как только владелец лиги добавит результаты матча, здесь появится полная таблица статистики.'
-          }
-        </div>
       `;
     }
 
@@ -1131,35 +1244,48 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         <section class="mroom-importer admin-only" id="mroomImporter">
           <div class="mroom-importer-head">
             <div>
-              <div class="eyebrow">ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА · СТАТИСТИКА МАТЧА</div>
-              <h3>Добавить или обновить статистику матча</h3>
-              <p>Привяжи ссылку CyberShoke (чтобы зрители могли посмотреть матч/повтор) и вставь таблицу с CyberShoke — никакие составы и замены вручную привязывать не нужно!</p>
+              <div class="eyebrow">ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА · CYBERSHOKE ПРЕВЬЮ И СКРИНШОТ</div>
+              <h3>Привязать CyberShoke и загрузить скриншот матча</h3>
+              <p>Вставь ссылку на матч CyberShoke и просто закинь скриншот таблицы (Win+Shift+S → Ctrl+V сюда) — зрители сразу увидят итоги матча прямо на сайте без перехода на CyberShoke.</p>
             </div>
           </div>
 
           <div class="mroom-url-bar">
             <input id="mroomCsUrl" type="url" value="${esc(pendingImport?.sourceUrl || match.cybershokeUrl || '')}" placeholder="Ссылка на матч CyberShoke (например https://cybershoke.net/ru/match/14710462)">
-            <button type="button" class="secondary" id="mroomFetchBtn">🔗 ПРИВЯЗАТЬ ССЫЛКУ</button>
+            <button type="button" class="addbtn" id="mroomFetchBtn">🔗 СОХРАНИТЬ ССЫЛКУ</button>
           </div>
 
           <div id="mroomImportStatus"></div>
 
-          <div class="mroom-grabber-bar">
-            <div class="mroom-grabber-top">
-              <span style="font:700 11.5px/1.2 var(--mono);letter-spacing:1px;color:#bfefff;text-transform:uppercase">Шаг 2 · Вставь статистику со страницы CyberShoke (Ctrl+A → Ctrl+C)</span>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <button type="button" class="addbtn" id="mroomClipboardBtn">📋 ВСТАВИТЬ С CYBERSHOKE</button>
-                <button type="button" class="secondary" id="mroomManualRosterBtn">📝 ЗАПОЛНИТЬ ВРУЧНУЮ</button>
-              </div>
+          <div class="cs-upload-box">
+            <div class="cs-upload-top">
+              <input id="csShotLabelInput" type="text" maxlength="40" placeholder="Подпись скриншота (необязательно, например: Карта 1 · Inferno)">
+              <label class="secondary cs-file-btn" for="csShotFileInput">📷 ВЫБРАТЬ СКРИНШОТ</label>
+              <input id="csShotFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
             </div>
-            <textarea class="cscalc-textarea" id="mroomPasteArea" placeholder="Открой матч на CyberShoke (главную вкладку «Матч» или «Статистика» по карте) → нажми Ctrl+A, затем Ctrl+C → нажми «📋 Вставить с CyberShoke» выше (или вставь сюда Ctrl+V и нажми «Разобрать»)."></textarea>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-              <span style="font-size:12px;color:#88a7cf">Поддерживает любые ники и замены, обе вкладки CyberShoke («Матч» и «Статистика»), BO1 и BO3.</span>
-              <button type="button" class="secondary" id="mroomParseAreaBtn">⚡ РАЗОБРАТЬ ТЕКСТ</button>
+            <div class="cs-dropzone" id="csShotDropzone" tabindex="0">
+              <b>Вставь скриншот с CyberShoke (Win+Shift+S → кликни сюда и Ctrl+V) или перетащи файл</b>
+              <span>Скриншот автоматически сожмётся и сохранится для всех зрителей матча. Можно добавить несколько карт!</span>
             </div>
           </div>
 
-          <div id="mroomPreviewHost"></div>
+          <details class="cs-advanced-details" ${pendingImport ? 'open' : ''}>
+            <summary>▸ Дополнительно: разобрать текстовую таблицу CyberShoke или заполнить вручную</summary>
+            <div class="mroom-grabber-bar" style="margin-top:12px">
+              <div class="mroom-grabber-top">
+                <span style="font:700 11px/1.2 var(--mono);letter-spacing:1px;color:#bfefff;text-transform:uppercase">Интерактивная таблица матча</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <button type="button" class="secondary" id="mroomClipboardBtn">📋 ВСТАВИТЬ С CYBERSHOKE</button>
+                  <button type="button" class="secondary" id="mroomManualRosterBtn">📝 ЗАПОЛНИТЬ ВРУЧНУЮ</button>
+                </div>
+              </div>
+              <textarea class="cscalc-textarea" id="mroomPasteArea" placeholder="Открой матч на CyberShoke → Ctrl+A, Ctrl+C → вставь сюда и нажми «Разобрать текст»."></textarea>
+              <div style="display:flex;justify-content:flex-end">
+                <button type="button" class="secondary" id="mroomParseAreaBtn">⚡ РАЗОБРАТЬ ТЕКСТ</button>
+              </div>
+            </div>
+            <div id="mroomPreviewHost"></div>
+          </details>
         </section>
       `
       : '';
@@ -1232,6 +1358,33 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         go('team');
       };
     }
+
+    // Bind CyberShoke screenshot tabs, zoom lightbox & delete
+    host.querySelectorAll('[data-cs-shot-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        activeShotIndex = Number(btn.dataset.csShotTab);
+        renderMatchPage();
+      };
+    });
+    const zoomTrigger = $('#csShotZoomTrigger');
+    if (zoomTrigger && csShots[activeShotIndex]) {
+      zoomTrigger.onclick = () =>
+        openShotLightbox(csShots[activeShotIndex].dataUrl, csShots[activeShotIndex].label || `${homeName} vs ${awayName}`);
+    }
+    host.querySelectorAll('[data-del-shot]').forEach((btn) => {
+      btn.onclick = () => {
+        const sid = btn.dataset.delShot;
+        const allMatches = api().read('matches');
+        const targetM = allMatches.find((x) => x.id === match.id);
+        if (!targetM) return;
+        targetM.cybershokeShots = (targetM.cybershokeShots || []).filter((s) => s.id !== sid);
+        api().save('matches', allMatches);
+        activeShotIndex = 0;
+        api().render();
+        renderMatchPage();
+        api().toast('Скриншот удалён');
+      };
+    });
 
     // Bind map tabs
     host.querySelectorAll('[data-mroom-tab]').forEach((btn) => {
@@ -1599,13 +1752,79 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         targetM.cybershokeUrl = url;
         api().save('matches', allMatches);
         api().render();
+        renderMatchPage();
       }
-      setStatus(
-        `<b>✓ Ссылка на CyberShoke${matchId ? ' #' + esc(matchId) : ''} сохранена!</b> Теперь все зрители увидят кнопку «Открыть на CyberShoke ↗» прямо в шапке матча. Чтобы добавить таблицу счёта и киллов сюда же — нажми <b>Ctrl+A → Ctrl+C</b> на <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:#ffd970;text-decoration:underline">странице матча CyberShoke ↗</a> и кликни <b>«📋 Вставить с CyberShoke»</b> ниже.`,
-        'ok'
-      );
-      toast('Ссылка CyberShoke привязана к матчу!');
+      toast(`Ссылка CyberShoke${matchId ? ' #' + matchId : ''} сохранена!`);
     };
+
+    // 1b. Screenshot upload via File input, Drag & Drop, or Ctrl+V Paste!
+    const handleShotFile = async (file) => {
+      if (!file) return;
+      try {
+        setStatus('Сжимаю и сохраняю скриншот...', '');
+        const dataUrl = await compressMatchScreenshot(file);
+        const allMatches = api().read('matches');
+        const targetM = allMatches.find((x) => x.id === match.id);
+        if (!targetM) return;
+        if (!Array.isArray(targetM.cybershokeShots)) targetM.cybershokeShots = [];
+        const label = ($('#csShotLabelInput')?.value || '').trim() || `Статистика ${targetM.cybershokeShots.length + 1}`;
+        targetM.cybershokeShots.push({ id: api().id(), label, dataUrl });
+        api().save('matches', allMatches);
+        activeShotIndex = targetM.cybershokeShots.length - 1;
+        api().render();
+        renderMatchPage();
+        toast('Скриншот матча сохранён и виден всем зрителям!');
+      } catch (err) {
+        setStatus(err?.message || 'Не удалось обработать скриншот', 'warn');
+        toast('Не удалось загрузить скриншот');
+      }
+    };
+
+    const fileInp = $('#csShotFileInput');
+    if (fileInp) {
+      fileInp.onchange = () => {
+        const f = fileInp.files?.[0];
+        if (f) handleShotFile(f);
+        fileInp.value = '';
+      };
+    }
+
+    const dropzone = $('#csShotDropzone');
+    if (dropzone) {
+      dropzone.ondragover = (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-over');
+      };
+      dropzone.ondragleave = () => dropzone.classList.remove('is-over');
+      dropzone.ondrop = (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-over');
+        const f = e.dataTransfer?.files?.[0];
+        if (f) handleShotFile(f);
+      };
+      dropzone.onpaste = (e) => {
+        const item = [...(e.clipboardData?.items || [])].find((it) => it.type.startsWith('image/'));
+        if (item) {
+          e.preventDefault();
+          handleShotFile(item.getAsFile());
+        }
+      };
+      dropzone.onclick = () => fileInp?.click();
+    }
+
+    // Also allow Ctrl+V image paste anywhere on the Match Page while in admin mode!
+    if (window._ertvMatchPasteHandler) {
+      document.removeEventListener('paste', window._ertvMatchPasteHandler);
+    }
+    window._ertvMatchPasteHandler = (e) => {
+      if (!$('#view-match')?.classList.contains('active') || !api().isAdmin()) return;
+      const item = [...(e.clipboardData?.items || [])].find((it) => it.type.startsWith('image/'));
+      if (item) {
+        e.preventDefault();
+        handleShotFile(item.getAsFile());
+      }
+    };
+    document.addEventListener('paste', window._ertvMatchPasteHandler);
 
     // 2. Clipboard instant paste + auto-parse
     $('#mroomClipboardBtn').onclick = async () => {
