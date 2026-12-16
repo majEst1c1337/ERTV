@@ -7,34 +7,47 @@
   const home = document.querySelector('.home');
   const canvas = document.getElementById('snowCanvas');
 
-  /* 1. Cinematic Split-Bracket Intro Preloader */
+  /* 1. Cinematic Orbital Ring Preloader with Live Percentage Counter */
   if (preloader) {
+    const barFill = document.getElementById('preloaderBarFill');
+    const pctEl = document.getElementById('preloaderPct');
+    const statusEl = document.getElementById('preloaderStatus');
+    const duration = 1400;
+    const startTime = performance.now();
+
     const finishPreloader = () => {
       if (preloader.dataset.done) return;
       preloader.dataset.done = '1';
+      if (barFill) barFill.style.width = '100%';
+      if (pctEl) pctEl.textContent = '100%';
+      if (statusEl) statusEl.textContent = 'ARENA READY';
       preloader.classList.add('is-leaving');
       setTimeout(() => {
         preloader.classList.add('is-hidden');
         document.body.classList.add('site-ready');
-      }, 620);
+      }, 600);
     };
 
-    const startTime = performance.now();
-    const minDuration = 1450;
-
-    const scheduleHide = () => {
-      const elapsed = performance.now() - startTime;
-      const wait = Math.max(0, minDuration - elapsed);
-      setTimeout(finishPreloader, wait);
+    const stepLoader = (now) => {
+      if (preloader.dataset.done) return;
+      const raw = Math.min(1, (now - startTime) / duration);
+      // Smooth ease-out cubic progression
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const pct = Math.min(100, Math.round(eased * 100));
+      if (barFill) barFill.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
+      if (statusEl) {
+        statusEl.textContent = pct < 45 ? 'INITIALIZING' : pct < 92 ? 'ESPORTS LEAGUE' : 'ARENA READY';
+      }
+      if (raw < 1) {
+        requestAnimationFrame(stepLoader);
+      } else {
+        setTimeout(finishPreloader, 120);
+      }
     };
 
-    if (document.readyState === 'complete') {
-      scheduleHide();
-    } else {
-      window.addEventListener('load', scheduleHide, { once: true });
-      setTimeout(finishPreloader, 2600);
-    }
-
+    requestAnimationFrame(stepLoader);
+    setTimeout(finishPreloader, 2400);
     preloader.addEventListener('click', finishPreloader, { once: true });
   } else {
     document.body.classList.add('site-ready');
