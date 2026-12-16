@@ -1058,24 +1058,37 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       `;
     };
 
-    const csMatchId = csUrl ? extractCyberShokeMatchId(csUrl) : '';
+    const csUrl2 = /^https?:\/\//i.test(match.cybershokeUrl2 || '') ? match.cybershokeUrl2 : '';
+    const csLinks = [csUrl, csUrl2].filter(Boolean);
+    const csIds = csLinks.map((u) => extractCyberShokeMatchId(u)).filter(Boolean);
+    const csChipText =
+      csLinks.length > 1
+        ? `CYBERSHOKE.NET${csIds.length ? ' / ' + csIds.map((id) => '#' + id).join(' · ') : ' / 2 МАТЧА'}`
+        : `CYBERSHOKE.NET${csIds[0] ? ` / MATCH #${csIds[0]}` : ''}`;
+
+    const csButtonsHtml =
+      csLinks.length === 1
+        ? `<a class="cs-hub-open-btn" href="${esc(csLinks[0])}" target="_blank" rel="noopener noreferrer" style="margin-top:8px">ПЕРЕЙТИ НА СТРАНИЦУ МАТЧА CYBERSHOKE ↗</a>`
+        : csLinks.length > 1
+          ? `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">${csLinks
+              .map(
+                (u, i) => `<a class="cs-hub-open-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">ПЕРЕЙТИ НА СТРАНИЦУ МАТЧА #${i + 1} ↗</a>`
+              )
+              .join('')}</div>`
+          : '';
 
     const boardHtml = `
       <section class="cs-hub-card">
         <div class="cs-hub-preview">
           <div class="cs-hub-preview-visual">
-            <div class="cs-hub-preview-chip">CYBERSHOKE.NET${csMatchId ? ` / MATCH #${esc(csMatchId)}` : ''}</div>
+            <div class="cs-hub-preview-chip">${esc(csChipText)}</div>
             <div class="cs-hub-preview-teams">${esc(homeName)} <span style="color:#ffd970">VS</span> ${esc(awayName)}</div>
             <div class="cs-hub-preview-hint">${
-              csUrl
+              csLinks.length
                 ? 'Вся статистика раундов, карта, дуэли и повтор доступны на странице матча CyberShoke.'
                 : 'Ссылка на страницу матча CyberShoke появится после добавления владельцем.'
             }</div>
-            ${
-              csUrl
-                ? `<a class="cs-hub-open-btn" href="${esc(csUrl)}" target="_blank" rel="noopener noreferrer" style="margin-top:8px">ПЕРЕЙТИ НА СТРАНИЦУ МАТЧА CYBERSHOKE ↗</a>`
-                : ''
-            }
+            ${csButtonsHtml}
           </div>
         </div>
       </section>
@@ -1151,9 +1164,13 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                 <label>Примечание для зрителей (причина ТП и т.д.)</label>
                 <input name="outcomeNote" maxlength="140" value="${esc(match.outcomeNote || '')}" placeholder="Например: Соперник не явился на сервер">
               </div>
-              <div class="field" style="grid-column:1/-1">
-                <label>Ссылка на матч CyberShoke</label>
+              <div class="field" style="grid-column:span 2">
+                <label>Ссылка на матч CyberShoke #1</label>
                 <input name="cybershokeUrl" type="url" maxlength="300" value="${esc(match.cybershokeUrl || '')}" placeholder="https://cybershoke.net/ru/match/14710462">
+              </div>
+              <div class="field" style="grid-column:span 2">
+                <label>Ссылка на матч CyberShoke #2 (необязательно)</label>
+                <input name="cybershokeUrl2" type="url" maxlength="300" value="${esc(match.cybershokeUrl2 || '')}" placeholder="Вторая ссылка, если матч играли по двум ссылкам">
               </div>
             </div>
             <div class="form-actions" style="margin-top:12px">
@@ -1293,6 +1310,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         const dt = String(fd.get('date') || '');
         const stg = String(fd.get('stage') || '').trim();
         const csLink = String(fd.get('cybershokeUrl') || '').trim();
+        const csLink2 = String(fd.get('cybershokeUrl2') || '').trim();
 
         if (winnerVal) targetM.winner = winnerVal;
         else delete targetM.winner;
@@ -1308,6 +1326,9 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
 
         if (csLink) targetM.cybershokeUrl = csLink;
         else delete targetM.cybershokeUrl;
+
+        if (csLink2) targetM.cybershokeUrl2 = csLink2;
+        else delete targetM.cybershokeUrl2;
 
         targetM.format = fmt;
         targetM.date = dt;
