@@ -168,21 +168,6 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
               : 'Ты ещё не отправлял заявок на матч. Нажми кнопку выше, чтобы договориться с владельцем о времени игры.'
           }</div>`;
 
-      const missingSqlBanner = matchRequestsTableMissing
-        ? `<div class="mreq-fallback-banner">
-            <span>${
-              isOwner
-                ? 'Чтобы заявки от всех пользователей приходили прямо сюда в базу Supabase, выполни SQL-скрипт таблицы <b>match_requests</b> в Supabase SQL Editor.'
-                : 'Онлайн-очередь заявок ещё активируется владельцем — после отправки ты сможешь в 1 клик скопировать заявку и скинуть её владельцу в Telegram или Discord.'
-            }</span>
-            ${
-              isOwner
-                ? `<button type="button" class="secondary" id="copyMatchReqSql">СКОПИРОВАТЬ SQL ДЛЯ SUPABASE</button>`
-                : ''
-            }
-          </div>`
-        : '';
-
       host.innerHTML = `
         <div class="mreq-cta-card">
           <div class="mreq-cta-copy">
@@ -191,7 +176,6 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           </div>
           <button type="button" class="addbtn" id="openMatchReqModal">✉ НАПИСАТЬ ВЛАДЕЛЬЦУ О МАТЧЕ</button>
         </div>
-        ${missingSqlBanner}
         <div class="section-head" style="margin-top:18px;margin-bottom:6px">
           <div>
             <h3 class="subhead" style="margin:0">${
@@ -456,8 +440,9 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
   function extractCyberShokeMatchId(url) {
     const s = String(url || '').trim();
     const m =
-      s.match(/cybershoke\.net\/(?:[a-z]{2}\/)?(?:matches?|lobby|game|stats\/match)\/([a-zA-Z0-9_-]+)/i) ||
-      s.match(/[?&](?:match|matchId|id)=([a-zA-Z0-9_-]+)/i);
+      s.match(/cybershoke\.(?:net|ru)\/(?:[a-z]{2}\/)?(?:match(?:es)?|lobby|game|stats\/match|profile\/match)\/([a-zA-Z0-9_-]+)/i) ||
+      s.match(/[?&](?:match|matchId|id)=([a-zA-Z0-9_-]+)/i) ||
+      s.match(/cybershoke\.(?:net|ru)\/.*?(\d{4,12})(?:[/?#]|$)/i);
     return m ? m[1] : '';
   }
 
@@ -549,9 +534,8 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
     }
 
     const candidates = [
-      `https://api.cybershoke.net/api/v1/matches/${encodeURIComponent(matchId)}`,
-      `https://apiv3.cybershoke.net/api/v1/matches/${encodeURIComponent(matchId)}`,
-      `https://ext.cybershoke.net/api/v1/ext/match/${encodeURIComponent(matchId)}`,
+      `https://apiv3.cybershoke.net/api/v1/match/${encodeURIComponent(matchId)}`,
+      `https://cybershoke.net/api/v1/match/${encodeURIComponent(matchId)}`,
       cleanUrl,
     ];
 
@@ -1420,9 +1404,9 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
 
       setStatus(
         res.reason === 'invalid_url'
-          ? 'Ссылка не похожа на матч CyberShoke (нужна ссылка вида <b>https://cybershoke.net/match/...</b>). Ты также можешь нажать <b>Ctrl+A → Ctrl+C</b> на странице матча и вставить в поле ниже.'
-          : 'Ссылка сохранена в матче, но <b>CyberShoke блокирует прямой CORS-запрос с GitHub Pages</b>. Чтобы автозаполнить всё за 2 секунды без ручного ввода: открой этот матч на CyberShoke, нажми <b>Ctrl+A → Ctrl+C</b> (или нашу закладку <b>★ ERTV Grabber</b>) и кликни <b>«Вставить из буфера и разобрать»</b> ниже!',
-        'warn'
+          ? 'Вставь ссылку вида <b>https://cybershoke.net/ru/match/14710462</b>. Также можно просто нажать <b>Ctrl+A → Ctrl+C</b> на странице матча CyberShoke и вставить ниже.'
+          : `<b>✓ Матч CyberShoke #${esc(res.matchId || '')} привязан!</b> Сервер CyberShoke запрещает прямое чтение со сторонних сайтов (CORS), поэтому для мгновенного автозаполнения без ручного ввода:<br>1) Открой <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:#ffd970;text-decoration:underline">матч на CyberShoke ↗</a> → нажми закладку <b>★ ERTV Grabber</b> (или <b>Ctrl+A → Ctrl+C</b>)<br>2) Нажми кнопку <b>«📋 Вставить из буфера и разобрать»</b> ниже — счёт, игроки и рейтинг 2.0 заполнятся сами!`,
+        'ok'
       );
     };
 
