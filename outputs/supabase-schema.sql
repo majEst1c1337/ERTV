@@ -128,3 +128,47 @@ $$;
 drop trigger if exists validate_ertv_prediction on public.predictions;
 create trigger validate_ertv_prediction before insert or update on public.predictions
   for each row execute function public.validate_ertv_prediction();
+
+-- Player-to-owner direct match requests (independent of tournaments)
+create table if not exists public.match_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  requester_name text not null,
+  requester_contact text not null default '',
+  team_name text not null,
+  ready_time text not null,
+  format text not null default 'BO3',
+  note text not null default '',
+  status text not null default 'pending' check (status in ('pending','accepted','declined')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.match_requests enable row level security;
+
+drop policy if exists "Users read own match requests or admin reads all" on public.match_requests;
+create policy "Users read own match requests or admin reads all" on public.match_requests
+  for select to authenticated using (user_id = auth.uid() or public.is_ertv_admin());
+
+drop policy if exists "Users create own match requests" on public.match_requests;
+create policy "Users create own match requests" on public.match_requests
+  for insert to authenticated with check (user_id = auth.uid());
+
+drop policy if exists "Admins update match requests" on public.match_requests;
+create policy "Admins update match requests" on public.match_requests
+  for update to authenticated using (public.is_ertv_admin()) with check (public.is_ertv_admin());
+
+drop policy if exists "Users or admins delete match requests" on public.match_requests;
+create policy "Users or admins delete match requests" on public.match_requests
+  for delete to authenticated using (user_id = auth.uid() or public.is_ertv_admin());
+
+grant select, insert, update, delete on public.match_requests to authenticated;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'match_requests'
+  ) then
+    alter publication supabase_realtime add table public.match_requests;
+  end if;
+end $$;

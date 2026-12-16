@@ -581,7 +581,7 @@
                         const diffStr = (c.kdDiff > 0 ? '+' : '') + c.kdDiff;
                         const diffColor = c.kdDiff > 0 ? '#4ade80' : c.kdDiff < 0 ? '#f87171' : '#b7d2f2';
                         const validUrl = /^https?:\/\//i.test(m.sourceUrl || '');
-                        return `<tr>
+                        return `<tr class="is-clickable" data-open-pmatch-room="${esc(m.id)}" title="Открыть страницу матча и полную статистику">
                           <td class="hltv-mono">${esc(m.date || '—')}</td>
                           <td><b>${esc(m.opponent || 'Соперник')}</b>${m.event ? `<div style="font-size:11px;color:#82a0c8">${esc(m.event)}</div>` : ''}</td>
                           <td><span class="hltv-map-badge">${esc(m.map || 'CS2')}</span></td>
@@ -592,8 +592,8 @@
                           <td class="hltv-mono">${c.hs.toFixed(0)}%</td>
                           <td class="hltv-mono">${c.kast.toFixed(0)}%</td>
                           <td><span class="hltv-map-rating ${t}">${c.rating.toFixed(2)}</span></td>
-                          <td>${validUrl ? `<a class="hltv-cs-link" href="${esc(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">CyberShoke ↗</a>` : '<span style="color:#6d8bb3;font-size:12px">ERTV</span>'}</td>
-                          <td class="admin-only">
+                          <td>${validUrl ? `<a class="hltv-cs-link" href="${esc(m.sourceUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">CyberShoke ↗</a>` : '<span style="color:#ffd970;font-size:11.5px;font-family:var(--mono)">Матч ↗</span>'}</td>
+                          <td class="admin-only" onclick="event.stopPropagation()">
                             <span class="hltv-row-actions">
                               <button type="button" class="hltv-mini-btn" data-edit-pmatch="${esc(m.id)}">✎</button>
                               <button type="button" class="hltv-mini-btn danger" data-del-pmatch="${esc(m.id)}">×</button>
@@ -713,6 +713,16 @@
         api().toast(editId ? 'Карта игрока обновлена' : 'Карта добавлена в профиль HLTV');
       };
     }
+
+    host.querySelectorAll('[data-open-pmatch-room]').forEach((row) => {
+      row.onclick = () => {
+        const mid = row.dataset.openPmatchRoom;
+        const entry = (player.hltvMatches || []).find((x) => x.id === mid);
+        if (entry && window.ERTV_MATCH) {
+          window.ERTV_MATCH.openFromPlayerMatch(entry, team.id);
+        }
+      };
+    });
 
     // Bind row edit / delete buttons
     host.querySelectorAll('[data-edit-pmatch]').forEach((btn) => {
@@ -1669,5 +1679,11 @@
     aggregatePlayerStats,
     ratingTier,
     computeMapStats,
+    parseCyberShokeText,
+    matchPlayerKey,
+    getAllRosterPlayers,
+    ensurePlayerSlot,
+    CS2_MAPS,
+    MAP_ALIASES,
   };
 })();

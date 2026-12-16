@@ -1035,3 +1035,618 @@ body.admin-mode .hltv-table td.admin-only {
     padding: 18px 16px 22px;
   }
 }
+
+/* ==========================================================================
+   MATCH REQUESTS IN USER PROFILE & OWNER INBOX
+   ========================================================================== */
+
+.mreq-cta-card {
+  margin-top: 18px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background:
+    radial-gradient(ellipse 65% 110% at 8% 50%, rgba(255, 217, 112, 0.14), transparent 65%),
+    linear-gradient(125deg, rgba(18, 32, 62, 0.88), rgba(9, 17, 36, 0.94));
+  border: 1px solid rgba(255, 217, 112, 0.34);
+  box-shadow: var(--lg-rim), 0 14px 34px rgba(0, 6, 22, 0.42);
+}
+
+.mreq-cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 640px;
+}
+
+.mreq-cta-copy b {
+  font: 700 18px/1.15 var(--display);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.mreq-cta-copy span {
+  font-size: 13.5px;
+  color: #a9c4e6;
+}
+
+.mreq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mreq-card {
+  padding: 15px 18px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(15, 27, 52, 0.86), rgba(8, 15, 32, 0.92));
+  border: 1px solid rgba(200, 236, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mreq-card.status-accepted {
+  border-color: rgba(74, 222, 128, 0.38);
+}
+
+.mreq-card.status-declined {
+  border-color: rgba(248, 113, 113, 0.3);
+  opacity: 0.78;
+}
+
+.mreq-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mreq-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mreq-card-top b {
+  font-size: 15px;
+  color: #fff;
+}
+
+.mreq-status {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.mreq-status.pending {
+  background: rgba(255, 217, 112, 0.16);
+  color: #ffd970;
+  border: 1px solid rgba(255, 217, 112, 0.36);
+}
+
+.mreq-status.accepted {
+  background: rgba(74, 222, 128, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.36);
+}
+
+.mreq-status.declined {
+  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.32);
+}
+
+.mreq-card-meta {
+  font: 600 12px/1.4 var(--mono);
+  color: #93b3db;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mreq-card-note {
+  font-size: 13px;
+  color: #c8def7;
+}
+
+.mreq-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mreq-modal-box {
+  width: min(560px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.mreq-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.mreq-form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.mreq-form-grid .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mreq-form-grid label {
+  font: 700 10.5px/1.1 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8eb0d9;
+}
+
+.mreq-form-grid input,
+.mreq-form-grid select,
+.mreq-form-grid textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 236, 255, 0.22);
+  background: rgba(5, 11, 24, 0.86);
+  color: #fff;
+  font-size: 13.5px;
+  font-family: var(--sans);
+}
+
+.mreq-form-grid textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.mreq-fallback-banner {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 217, 112, 0.08);
+  border: 1px dashed rgba(255, 217, 112, 0.36);
+  color: #e9d9a7;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   HLTV MATCH DETAIL PAGE (#view-match) & CYBERSHOKE AUTO-IMPORTER
+   ========================================================================== */
+
+.matchrow-open-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(124, 232, 255, 0.28);
+  background: rgba(124, 232, 255, 0.1);
+  color: #d6f4ff;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+@media (min-width: 901px) {
+  .matchrow {
+    grid-template-columns: 150px minmax(110px, 1fr) 42px minmax(110px, 1fr) 155px auto auto auto;
+  }
+}
+
+.matchrow-open-btn:hover {
+  border-color: var(--lime);
+  background: rgba(255, 217, 112, 0.16);
+  color: var(--lime);
+  transform: translateY(-1px);
+}
+
+.matchrow-score-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  margin-left: 6px;
+  border-radius: 7px;
+  background: rgba(255, 217, 112, 0.16);
+  border: 1px solid rgba(255, 217, 112, 0.34);
+  color: var(--lime);
+  font: 700 11.5px/1 var(--mono);
+}
+
+.mini-match.is-clickable,
+.hltv-table tbody tr.is-clickable {
+  cursor: pointer;
+}
+
+.mini-match.is-clickable:hover {
+  background: rgba(124, 232, 255, 0.08);
+}
+
+.hltv-table tbody tr.is-clickable:hover {
+  background: rgba(255, 217, 112, 0.08);
+}
+
+.mroom-hero {
+  position: relative;
+  padding: 28px 30px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 50% 80% at 12% 50%, rgba(124, 232, 255, 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 80% at 88% 50%, rgba(255, 217, 112, 0.13), transparent 65%),
+    linear-gradient(135deg, rgba(16, 29, 56, 0.92), rgba(7, 14, 30, 0.96));
+  border: 1px solid rgba(200, 236, 255, 0.24);
+  box-shadow: var(--lg-rim), var(--shadow-card);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+
+.mroom-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+  font: 700 11.5px/1.2 var(--mono);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #96b5dd;
+}
+
+.mroom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.mroom-team {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(200, 236, 255, 0.12);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.mroom-team:hover {
+  border-color: rgba(255, 217, 112, 0.42);
+  background: rgba(255, 217, 112, 0.06);
+  transform: translateY(-2px);
+}
+
+.mroom-team.away {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.mroom-team .team-avatar {
+  width: 60px;
+  height: 60px;
+  flex-basis: 60px;
+  border-radius: 16px;
+}
+
+.mroom-team-name {
+  font: 700 clamp(22px, 3vw, 32px)/1.05 var(--display);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.mroom-team-sub {
+  margin-top: 5px;
+  font: 600 11.5px/1.2 var(--mono);
+  color: #8eb0d9;
+}
+
+.mroom-scorebox {
+  text-align: center;
+  padding: 14px 24px;
+  border-radius: 18px;
+  background: rgba(4, 10, 22, 0.78);
+  border: 1px solid rgba(200, 236, 255, 0.22);
+  min-width: 170px;
+}
+
+.mroom-score-nums {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 700 44px/1 var(--mono);
+  color: #fff;
+}
+
+.mroom-score-nums .win { color: #4ade80; }
+.mroom-score-nums .loss { color: #f87171; }
+.mroom-score-nums .sep { color: #6783ab; font-size: 32px; }
+
+.mroom-score-sub {
+  margin-top: 8px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #ffd970;
+}
+
+.mroom-mvp {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: linear-gradient(105deg, rgba(255, 217, 112, 0.14), rgba(16, 29, 56, 0.85));
+  border: 1px solid rgba(255, 217, 112, 0.36);
+}
+
+.mroom-mvp-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mroom-mvp-star {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 217, 112, 0.2);
+  color: #ffd970;
+  font-size: 19px;
+}
+
+.mroom-mvp-stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font: 700 13px/1 var(--mono);
+  color: #e6f2ff;
+}
+
+.mroom-maptabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.mroom-maptab {
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid rgba(200, 236, 255, 0.18);
+  background: rgba(12, 22, 44, 0.78);
+  color: #a9c4e6;
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mroom-maptab.active {
+  background: linear-gradient(135deg, rgba(255, 217, 112, 0.2), rgba(124, 232, 255, 0.14));
+  border-color: rgba(255, 217, 112, 0.48);
+  color: #fff;
+}
+
+.mroom-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: linear-gradient(95deg, rgba(22, 38, 70, 0.88), rgba(11, 20, 40, 0.92));
+  border-bottom: 1px solid rgba(200, 236, 255, 0.16);
+}
+
+.mroom-board-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 18px/1 var(--display);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.mroom-board-team .team-avatar {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  border-radius: 8px;
+}
+
+.mroom-player-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  font: 700 14px/1.2 var(--sans);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mroom-player-link:hover {
+  color: var(--lime);
+  text-decoration: underline;
+}
+
+/* Owner CyberShoke Auto-Importer Panel on Match Page */
+.mroom-importer {
+  margin-top: 22px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 60% 80% at 90% 10%, rgba(124, 232, 255, 0.12), transparent 60%),
+    linear-gradient(155deg, rgba(16, 29, 56, 0.94), rgba(8, 15, 32, 0.96));
+  border: 1px solid rgba(255, 217, 112, 0.36);
+  box-shadow: var(--lg-rim), var(--shadow-card);
+}
+
+body.admin-mode .mroom-importer.admin-only {
+  display: block !important;
+}
+
+.mroom-importer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.mroom-importer-head h3 {
+  margin: 4px 0 4px;
+  font: 700 22px/1.05 var(--display);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.mroom-importer-head p {
+  margin: 0;
+  font-size: 13px;
+  color: #9cb9de;
+}
+
+.mroom-url-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.mroom-url-bar input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(124, 232, 255, 0.28);
+  background: rgba(4, 10, 22, 0.9);
+  color: #fff;
+  font: 600 13.5px/1.2 var(--mono);
+}
+
+.mroom-url-bar input:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 2px rgba(255, 217, 112, 0.18);
+}
+
+.mroom-import-status {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(5, 11, 24, 0.78);
+  border: 1px solid rgba(200, 236, 255, 0.16);
+  font-size: 13px;
+  color: #b7d2f2;
+  line-height: 1.5;
+}
+
+.mroom-import-status.ok {
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #bbf7d0;
+}
+
+.mroom-import-status.warn {
+  border-color: rgba(255, 217, 112, 0.42);
+  color: #fde68a;
+}
+
+.mroom-grabber-bar {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(4, 10, 22, 0.72);
+  border: 1px solid rgba(124, 232, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mroom-grabber-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mroom-bookmarklet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ffd970, #f5b942);
+  color: #09101f;
+  font: 800 12px/1 var(--mono);
+  letter-spacing: 0.6px;
+  text-decoration: none;
+  cursor: grab;
+  box-shadow: 0 6px 20px rgba(255, 217, 112, 0.3);
+}
+
+.mroom-bookmarklet:hover {
+  filter: brightness(1.06);
+}
+
+.mroom-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #cde1fa;
+  cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  .mroom-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .mroom-team.away {
+    flex-direction: row;
+    text-align: left;
+  }
+  .mroom-url-bar {
+    grid-template-columns: 1fr;
+  }
+  .mreq-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
