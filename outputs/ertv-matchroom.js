@@ -598,7 +598,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
    */
   function buildBookmarkletHref(matchIdForReturn) {
     const baseUrl = window.location.origin + window.location.pathname;
-    const code = `(function(){try{var u=location.href,t=document.body.innerText||'';var mm=t.match(/\\b(de_)?(dust2|dust 2|mirage|inferno|ancient|anubis|nuke|train|vertigo|overpass)\\b/i);var map=mm?mm[2]:'Dust2';var sm=t.match(/\\b(\\d{1,2})\\s*[:\\-–]\\s*(\\d{1,2})\\b/);var sA=sm?Number(sm[1]):13,sB=sm?Number(sm[2]):9;var rows=[];document.querySelectorAll('table tr, [role="row"]').forEach(function(tr){var cells=[].slice.call(tr.querySelectorAll('td,[role="cell"]')).map(function(c){return (c.innerText||'').trim().replace(/\\s+/g,' ')}).filter(Boolean);if(cells.length>=4){var nums=cells.slice(1).filter(function(x){return /^[+-]?\\d+([.,]\\d+)?%?$/.test(x)});if(nums.length>=3){var pct=nums.filter(function(x){return x.indexOf('%')>-1}).map(function(x){return parseFloat(x)});var clean=nums.filter(function(x){return !/^[+-]\\d+$/.test(x)}).map(function(x){return parseFloat(x.replace(',','.'))});var adr=clean.slice(3).find(function(x){return x>=20&&x<=220})||0;rows.push({nick:cells[0].replace(/^#?\\d+[.)\\s]+/,''),kills:Math.round(clean[0]||0),deaths:Math.round(clean[1]||0),assists:Math.round(clean[2]||0),adr:adr,hs:pct[0]||0,kast:pct[1]||''});}}});var payload=rows.length?'ERTV_MATCH_JSON:'+JSON.stringify({sourceUrl:u,map:map,scoreA:sA,scoreB:sB,players:rows}):'ERTV_MATCH_TEXT:\\nURL:'+u+'\\n'+t;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(payload).then(function(){alert('ERTV: скопировано ('+(rows.length?rows.length+' игроков':'текст страницы')+')! Возвращайся на ERTV и нажми «Вставить».');}).catch(function(){prompt('Скопируй для ERTV:',payload);});}else{prompt('Скопируй для ERTV:',payload);}if(rows.length&&${JSON.stringify(matchIdForReturn || '')}){var enc=btoa(unescape(encodeURIComponent(JSON.stringify({matchId:${JSON.stringify(matchIdForReturn || '')},sourceUrl:u,map:map,scoreA:sA,scoreB:sB,players:rows}))));if(enc.length<3500)window.open(${JSON.stringify(baseUrl)}+'#csimport='+enc,'_blank');}}catch(e){alert('ERTV Grabber: '+e.message);}})();`;
+    const code = `(function(){try{var u=location.href,t=document.body.innerText||'';var payload='ERTV_MATCH_TEXT:\\nURL:'+u+'\\n'+t;var tables=[].slice.call(document.querySelectorAll('table'));var rows=[];if(tables.length){tables.forEach(function(tb,ti){[].slice.call(tb.querySelectorAll('tbody tr')).forEach(function(tr){var c=[].slice.call(tr.querySelectorAll('td')).map(function(x){return (x.innerText||'').trim().replace(/\\s+/g,' ')});if(c.length>=7){var nick=c[0].replace(/MVP$/i,'').trim();rows.push({side:ti===0?'A':'B',nick:nick,kills:parseInt(c[2],10)||0,deaths:parseInt(c[3],10)||0,assists:parseInt(c[4],10)||0,adr:parseFloat(c[5])||0,kast:parseInt(c[6],10)||'',hs:parseInt(c[7],10)||0});}});});}var mm=t.match(/de_(inferno|mirage|dust2|ancient|anubis|nuke|train|vertigo|overpass)/i);var map=mm?mm[1]:'Dust2';var sA=13,sB=9;var tl=t.match(/12345678910(\\d+)/);var trnd=tl?parseInt(tl[1].slice(-2),10):0;var gm=[].slice.call(t.matchAll(/de_(inferno|mirage|dust2|ancient|anubis|nuke|train|vertigo|overpass)\\s+(\\d{2})(\\d{2})\\d{1,2}:\\d{2}/gi));if(gm.length){var pick=gm.find(function(x){return (parseInt(x[2],10)+parseInt(x[3],10))===trnd})||gm[0];map=pick[1];sA=parseInt(pick[2],10);sB=parseInt(pick[3],10);}if(rows.length){payload='ERTV_MATCH_JSON:'+JSON.stringify({sourceUrl:u,map:map,scoreA:sA,scoreB:sB,players:rows});}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(payload).then(function(){alert('ERTV: скопировано ('+(rows.length?rows.length+' игроков':'страница матча')+')! Вернись в ERTV и нажми «Вставить из буфера».');}).catch(function(){prompt('Скопируй для ERTV:',payload);});}else{prompt('Скопируй для ERTV:',payload);}if(rows.length&&${JSON.stringify(matchIdForReturn || '')}){var enc=btoa(unescape(encodeURIComponent(JSON.stringify({matchId:${JSON.stringify(matchIdForReturn || '')},sourceUrl:u,map:map,scoreA:sA,scoreB:sB,players:rows}))));if(enc.length<3500)window.open(${JSON.stringify(baseUrl)}+'#csimport='+enc,'_blank');}}catch(e){alert('ERTV Grabber: '+e.message);}})();`;
     return 'javascript:' + encodeURIComponent(code);
   }
 
@@ -641,6 +641,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       map: parsedText.map || 'Dust2',
       scoreA: parsedText.scoreA ?? 13,
       scoreB: parsedText.scoreB ?? 9,
+      roundsOverride: parsedText.roundsOverride || null,
       rows: parsedText.rows,
     };
   }
@@ -1065,13 +1066,14 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
 
           <div class="mroom-grabber-bar">
             <div class="mroom-grabber-top">
-              <span style="font:700 11.5px/1.2 var(--mono);letter-spacing:1px;color:#bfefff;text-transform:uppercase">Мгновенный автоимпорт (если CyberShoke закрыт CORS)</span>
+              <span style="font:700 11.5px/1.2 var(--mono);letter-spacing:1px;color:#bfefff;text-transform:uppercase">Импорт статистики матча (CyberShoke или из составов)</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                 <a class="mroom-bookmarklet" href="${buildBookmarkletHref(match.id)}" title="Перетащи эту кнопку на панель закладок браузера один раз, затем нажимай её на странице матча CyberShoke">★ В закладки: ERTV Grabber</a>
                 <button type="button" class="secondary" id="mroomClipboardBtn">📋 ВСТАВИТЬ ИЗ БУФЕРА И РАЗОБРАТЬ</button>
+                <button type="button" class="secondary" id="mroomManualRosterBtn">📝 ЗАПОЛНИТЬ ИЗ СОСТАВОВ</button>
               </div>
             </div>
-            <textarea class="cscalc-textarea" id="mroomPasteArea" placeholder="Способ 1: Нажми на ссылку выше — попробуем загрузить напрямую.&#10;Способ 2: Открой матч на CyberShoke → Ctrl+A, Ctrl+C (или нажми закладку ERTV Grabber) → вставь сюда и нажми «Разобрать». Вручную цифры вбивать не нужно!"></textarea>
+            <textarea class="cscalc-textarea" id="mroomPasteArea" placeholder="Открой матч на CyberShoke (вкладку «Статистика» по карте или главную «Матч») → нажми Ctrl+A, затем Ctrl+C → вставь сюда Ctrl+V и нажми «Разобрать».&#10;Или нажми «Заполнить из составов», чтобы ввести статистику прямо в таблицу ниже."></textarea>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
               <span style="font-size:12px;color:#88a7cf">Автоматически распознаёт карту, счёт, всех игроков обеих команд, K/D/A, ADR, HS% и считает HLTV 2.0.</span>
               <button type="button" class="secondary" id="mroomParseAreaBtn">⚡ РАЗОБРАТЬ ВСТАВЛЕННЫЙ МАТЧ</button>
@@ -1204,8 +1206,9 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       map: parsed.map || 'Dust2',
       scoreA: parsed.scoreA ?? 13,
       scoreB: parsed.scoreB ?? 9,
+      roundsOverride: parsed.roundsOverride || null,
       rows: parsed.rows.map((r, idx) => {
-        const key = hltv().matchPlayerKey(r.rawNick, allPlayers, prefTeams);
+        const key = r.playerKey || hltv().matchPlayerKey(r.rawNick, allPlayers, prefTeams);
         let side = r.side || (idx < half ? 'A' : 'B');
         if (key) {
           const tid = key.split(':')[0];
@@ -1216,11 +1219,11 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           side,
           playerKey: key,
           rawNick: r.rawNick || `Player ${idx + 1}`,
-          kills: r.kills,
-          deaths: r.deaths,
-          assists: r.assists,
-          adr: r.adr,
-          hs: r.hs,
+          kills: r.kills ?? 0,
+          deaths: r.deaths ?? 0,
+          assists: r.assists ?? 0,
+          adr: r.adr ?? 0,
+          hs: r.hs ?? 0,
           kast: r.kast ?? '',
         };
       }),
@@ -1244,7 +1247,12 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         return;
       }
       const teams = read('teams');
-      const rounds = Math.max(1, num(pendingImport.scoreA, 13) + num(pendingImport.scoreB, 9));
+      const rounds = Math.max(
+        1,
+        num(pendingImport.roundsOverride, 0) > 0
+          ? num(pendingImport.roundsOverride, 24)
+          : num(pendingImport.scoreA, 13) + num(pendingImport.scoreB, 9)
+      );
 
       const playerOpts = (selectedKey) => {
         let html = '<option value="">— Только в таблице матча —</option>';
@@ -1261,13 +1269,17 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         return html;
       };
 
+      const mapOptions = hltv().CS2_MAPS.includes(pendingImport.map)
+        ? hltv().CS2_MAPS
+        : [pendingImport.map, ...hltv().CS2_MAPS];
+
       previewHost.innerHTML = `
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(200,236,255,0.16)">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
-            <b style="font:700 15px/1 var(--display);letter-spacing:0.6px;text-transform:uppercase;color:#4ade80">✓ РАСПОЗНАНО — ПРОВЕРЬ И ПРИМЕНИ В 1 КЛИК</b>
+            <b style="font:700 15px/1 var(--display);letter-spacing:0.6px;text-transform:uppercase;color:#4ade80">✓ ТАБЛИЦА ГОТОВА — ПРОВЕРЬ И ПРИМЕНИ В 1 КЛИК (${rounds} РАУНДОВ)</b>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <select id="mpMap" style="padding:7px 10px;border-radius:8px;background:#040a16;border:1px solid rgba(200,236,255,0.24);color:#fff">
-                ${hltv().CS2_MAPS.map((m) => `<option value="${m}" ${m === pendingImport.map ? 'selected' : ''}>${m}</option>`).join('')}
+                ${mapOptions.map((m) => `<option value="${esc(m)}" ${m === pendingImport.map ? 'selected' : ''}>${esc(m)}</option>`).join('')}
               </select>
               <span class="hltv-mono" style="color:#96b5dd">${esc(homeTeam?.name || 'A')}</span>
               <input id="mpScoreA" type="number" min="0" max="60" value="${pendingImport.scoreA}" style="width:58px;padding:7px;text-align:center;border-radius:8px;background:#040a16;border:1px solid rgba(200,236,255,0.24);color:#fff;font-family:var(--mono)">
@@ -1288,6 +1300,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                   <th>A</th>
                   <th>ADR</th>
                   <th>HS%</th>
+                  <th>KAST%</th>
                   <th>Rating 2.0</th>
                 </tr>
               </thead>
@@ -1304,15 +1317,16 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                         </select>
                       </td>
                       <td>
-                        <div style="font-size:11px;color:#ffd970;margin-bottom:3px">CyberShoke: ${esc(r.rawNick)}</div>
+                        <div style="font-size:11px;color:#ffd970;margin-bottom:3px">${esc(r.rawNick)}</div>
                         <select class="player-sel" data-pf="playerKey">${playerOpts(r.playerKey)}</select>
                       </td>
-                      <td class="hltv-mono">${r.kills}</td>
-                      <td class="hltv-mono">${r.deaths}</td>
-                      <td class="hltv-mono">${r.assists}</td>
-                      <td class="hltv-mono">${r.adr.toFixed(1)}</td>
-                      <td class="hltv-mono">${r.hs}%</td>
-                      <td><span class="hltv-map-rating ${tier}">${c.rating.toFixed(2)}</span></td>
+                      <td><input class="num" type="number" min="0" max="200" data-pf="kills" value="${r.kills}"></td>
+                      <td><input class="num" type="number" min="0" max="200" data-pf="deaths" value="${r.deaths}"></td>
+                      <td><input class="num" type="number" min="0" max="120" data-pf="assists" value="${r.assists}"></td>
+                      <td><input class="num" type="number" min="0" max="300" step="0.1" data-pf="adr" value="${r.adr}"></td>
+                      <td><input class="num" type="number" min="0" max="100" step="1" data-pf="hs" value="${r.hs}"></td>
+                      <td><input class="num" type="number" min="0" max="100" step="1" data-pf="kast" value="${r.kast}" placeholder="Авто"></td>
+                      <td><span class="hltv-map-rating ${tier}" data-pout="rating">${c.rating.toFixed(2)}</span></td>
                     </tr>`;
                   })
                   .join('')}
@@ -1338,15 +1352,31 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       };
       $('#mpScoreA').oninput = () => {
         pendingImport.scoreA = num($('#mpScoreA').value, 0);
+        pendingImport.roundsOverride = null;
         renderPreview();
       };
       $('#mpScoreB').oninput = () => {
         pendingImport.scoreB = num($('#mpScoreB').value, 0);
+        pendingImport.roundsOverride = null;
         renderPreview();
       };
 
       previewHost.querySelectorAll('tr[data-prow]').forEach((tr) => {
         const idx = Number(tr.dataset.prow);
+        const updateRatingCell = () => {
+          const rNow = Math.max(
+            1,
+            num(pendingImport.roundsOverride, 0) > 0
+              ? num(pendingImport.roundsOverride, 24)
+              : num(pendingImport.scoreA, 13) + num(pendingImport.scoreB, 9)
+          );
+          const c = hltv().computeMapStats({ ...pendingImport.rows[idx], rounds: rNow });
+          const cell = tr.querySelector('[data-pout="rating"]');
+          if (cell) {
+            cell.textContent = c.rating.toFixed(2);
+            cell.className = `hltv-map-rating ${hltv().ratingTier(c.rating, true)}`;
+          }
+        };
         tr.querySelector('[data-pf="side"]').onchange = (e) => {
           pendingImport.rows[idx].side = e.target.value;
         };
@@ -1357,6 +1387,15 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           else if (tid === match.away) pendingImport.rows[idx].side = 'B';
           tr.querySelector('[data-pf="side"]').value = pendingImport.rows[idx].side;
         };
+        ['kills', 'deaths', 'assists', 'adr', 'hs', 'kast'].forEach((f) => {
+          const inp = tr.querySelector(`[data-pf="${f}"]`);
+          if (inp) {
+            inp.oninput = () => {
+              pendingImport.rows[idx][f] = f === 'kast' && inp.value.trim() === '' ? '' : num(inp.value, 0);
+              updateRatingCell();
+            };
+          }
+        });
       });
 
       $('#mpDiscard').onclick = () => {
@@ -1440,7 +1479,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       if (!txt.trim()) return toast('Сначала вставь данные со страницы CyberShoke');
       const parsed = parseAnyInput(txt, $('#mroomCsUrl').value.trim(), 'auto');
       if (!parsed) {
-        setStatus('Не удалось распознать таблицу игроков — скопируй блок статистики игроков со страницы матча CyberShoke.', 'warn');
+        setStatus('Не удалось распознать таблицу игроков — скопируй страницу матча CyberShoke (Ctrl+A → Ctrl+C) или нажми «Заполнить из составов».', 'warn');
         return;
       }
       if (parsed.sourceUrl) $('#mroomCsUrl').value = parsed.sourceUrl;
@@ -1451,6 +1490,34 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       );
       renderPreview();
     };
+
+    // 4. Direct manual fill from match rosters
+    const manualBtn = $('#mroomManualRosterBtn');
+    if (manualBtn) {
+      manualBtn.onclick = () => {
+        const rows = [];
+        const pushTeam = (tObj, side) => {
+          if (!tObj) return;
+          for (let i = 0; i < 5; i++) {
+            const p = tObj.players?.[i];
+            const nick = typeof p === 'string' ? p : p?.name || `Игрок ${i + 1}`;
+            rows.push({ side, playerKey: `${tObj.id}:${i}`, rawNick: nick, kills: 0, deaths: 0, assists: 0, adr: 0, hs: 0, kast: '' });
+          }
+        };
+        pushTeam(homeTeam, 'A');
+        pushTeam(awayTeam, 'B');
+        pendingImport = {
+          sourceUrl: $('#mroomCsUrl')?.value?.trim() || match.cybershokeUrl || '',
+          map: 'Dust2',
+          scoreA: 13,
+          scoreB: 9,
+          roundsOverride: null,
+          rows,
+        };
+        setStatus('Составы обеих команд подставлены — введи счёт и цифры K/D/A/ADR/HS%, затем нажми «Применить».', 'ok');
+        renderPreview();
+      };
+    }
   }
 
   function applyPendingImportToMatch(match, homeTeam, awayTeam, autoSetWinner) {
@@ -1464,7 +1531,10 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
     const allTeams = read('teams');
     const scoreA = Math.max(0, Math.round(num(pendingImport.scoreA, 13)));
     const scoreB = Math.max(0, Math.round(num(pendingImport.scoreB, 9)));
-    const rounds = Math.max(1, scoreA + scoreB);
+    const rounds = Math.max(
+      1,
+      num(pendingImport.roundsOverride, 0) > 0 ? Math.round(num(pendingImport.roundsOverride, 24)) : scoreA + scoreB
+    );
     const mapName = pendingImport.map || 'Dust2';
     const sourceUrl = pendingImport.sourceUrl || $('#mroomCsUrl')?.value?.trim() || targetM.cybershokeUrl || '';
     const mapRecordId = id();
