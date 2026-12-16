@@ -2099,3 +2099,56 @@ body.admin-mode .mroom-outcome-editor.admin-only {
     grid-template-columns: 1fr;
   }
 }
+
+/* Spacious Horizontal Schedule Editor Bar for Upcoming Matches (Owner Mode) */
+.matchrow .schedule-editor {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(6, 13, 28, 0.86);
+  border: 1px solid rgba(124, 232, 255, 0.24);
+  cursor: default;
+}
+
+.schedule-editor-lbl {
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 1.1px;
+  color: #93b3db;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.matchrow .schedule-editor input[type="datetime-local"] {
+  width: 215px;
+  max-width: 100%;
+  color: #f4f8ff;
+  color-scheme: dark;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: var(--mono);
+  background: #060e1f;
+  border: 1px solid rgba(200, 236, 255, 0.24);
+  border-radius: 9px;
+}
+
+.matchrow .schedule-editor select {
+  width: 86px;
+  color: #f4f8ff;
+  color-scheme: dark;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: var(--mono);
+  background: #060e1f;
+  border: 1px solid rgba(200, 236, 255, 0.24);
+  border-radius: 9px;
+}
+
+.matchrow .schedule-editor button {
+  padding: 8px 14px;
+  font-size: 11px;
+}
