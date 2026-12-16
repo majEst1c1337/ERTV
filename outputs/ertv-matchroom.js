@@ -642,6 +642,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       scoreA: parsedText.scoreA ?? 13,
       scoreB: parsedText.scoreB ?? 9,
       roundsOverride: parsedText.roundsOverride || null,
+      detectedMaps: parsedText.detectedMaps || [],
       rows: parsedText.rows,
     };
   }
@@ -1017,8 +1018,14 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                 .join('')}
             </div>`
           : `<div class="mroom-maptabs">
-              <span class="mroom-maptab active">Карта: ${esc(maps[0].map)} (${maps[0].scoreA}:${maps[0].scoreB})</span>
-              ${!match.isVirtual ? `<button type="button" class="hltv-mini-btn danger admin-only" data-mroom-delmap="${esc(maps[0].id)}">Удалить карту ×</button>` : ''}
+              ${
+                Array.isArray(maps[0].detectedMaps) && maps[0].detectedMaps.length > 1
+                  ? maps[0].detectedMaps
+                      .map((dm) => `<span class="mroom-maptab active">${esc(dm.map)} (${dm.scoreA}:${dm.scoreB})</span>`)
+                      .join('')
+                  : `<span class="mroom-maptab active">Карта: ${esc(maps[0].map)} (${maps[0].scoreA}:${maps[0].scoreB})</span>`
+              }
+              ${!match.isVirtual ? `<button type="button" class="hltv-mini-btn danger admin-only" data-mroom-delmap="${esc(maps[0].id)}">Удалить статистику ×</button>` : ''}
             </div>`;
 
       const delActiveMapBtn =
@@ -1051,32 +1058,31 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         <section class="mroom-importer admin-only" id="mroomImporter">
           <div class="mroom-importer-head">
             <div>
-              <div class="eyebrow">ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА · АВТОИМПОРТ CYBERSHOKE</div>
-              <h3>Автоматическая загрузка статистики матча</h3>
-              <p>Вставь ссылку на матч с CyberShoke — система загрузит счёт, киллы, ADR, посчитает HLTV Rating 2.0 и сразу запишет стату в профили всех игроков (с переходом на эту страницу матча).</p>
+              <div class="eyebrow">ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА · СТАТИСТИКА МАТЧА</div>
+              <h3>Добавить или обновить статистику матча</h3>
+              <p>Привяжи ссылку CyberShoke (чтобы зрители могли посмотреть матч/повтор) и вставь таблицу с CyberShoke — никакие составы и замены вручную привязывать не нужно!</p>
             </div>
           </div>
 
           <div class="mroom-url-bar">
-            <input id="mroomCsUrl" type="url" value="${esc(pendingImport?.sourceUrl || match.cybershokeUrl || '')}" placeholder="https://cybershoke.net/match/...">
-            <button type="button" class="addbtn" id="mroomFetchBtn">⚡ ЗАГРУЗИТЬ ПО ССЫЛКЕ</button>
+            <input id="mroomCsUrl" type="url" value="${esc(pendingImport?.sourceUrl || match.cybershokeUrl || '')}" placeholder="Ссылка на матч CyberShoke (например https://cybershoke.net/ru/match/14710462)">
+            <button type="button" class="secondary" id="mroomFetchBtn">🔗 ПРИВЯЗАТЬ ССЫЛКУ</button>
           </div>
 
           <div id="mroomImportStatus"></div>
 
           <div class="mroom-grabber-bar">
             <div class="mroom-grabber-top">
-              <span style="font:700 11.5px/1.2 var(--mono);letter-spacing:1px;color:#bfefff;text-transform:uppercase">Импорт статистики матча (CyberShoke или из составов)</span>
+              <span style="font:700 11.5px/1.2 var(--mono);letter-spacing:1px;color:#bfefff;text-transform:uppercase">Шаг 2 · Вставь статистику со страницы CyberShoke (Ctrl+A → Ctrl+C)</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <a class="mroom-bookmarklet" href="${buildBookmarkletHref(match.id)}" title="Перетащи эту кнопку на панель закладок браузера один раз, затем нажимай её на странице матча CyberShoke">★ В закладки: ERTV Grabber</a>
-                <button type="button" class="secondary" id="mroomClipboardBtn">📋 ВСТАВИТЬ ИЗ БУФЕРА И РАЗОБРАТЬ</button>
-                <button type="button" class="secondary" id="mroomManualRosterBtn">📝 ЗАПОЛНИТЬ ИЗ СОСТАВОВ</button>
+                <button type="button" class="addbtn" id="mroomClipboardBtn">📋 ВСТАВИТЬ С CYBERSHOKE</button>
+                <button type="button" class="secondary" id="mroomManualRosterBtn">📝 ЗАПОЛНИТЬ ВРУЧНУЮ</button>
               </div>
             </div>
-            <textarea class="cscalc-textarea" id="mroomPasteArea" placeholder="Открой матч на CyberShoke (вкладку «Статистика» по карте или главную «Матч») → нажми Ctrl+A, затем Ctrl+C → вставь сюда Ctrl+V и нажми «Разобрать».&#10;Или нажми «Заполнить из составов», чтобы ввести статистику прямо в таблицу ниже."></textarea>
+            <textarea class="cscalc-textarea" id="mroomPasteArea" placeholder="Открой матч на CyberShoke (главную вкладку «Матч» или «Статистика» по карте) → нажми Ctrl+A, затем Ctrl+C → нажми «📋 Вставить с CyberShoke» выше (или вставь сюда Ctrl+V и нажми «Разобрать»)."></textarea>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-              <span style="font-size:12px;color:#88a7cf">Автоматически распознаёт карту, счёт, всех игроков обеих команд, K/D/A, ADR, HS% и считает HLTV 2.0.</span>
-              <button type="button" class="secondary" id="mroomParseAreaBtn">⚡ РАЗОБРАТЬ ВСТАВЛЕННЫЙ МАТЧ</button>
+              <span style="font-size:12px;color:#88a7cf">Поддерживает любые ники и замены, обе вкладки CyberShoke («Матч» и «Статистика»), BO1 и BO3.</span>
+              <button type="button" class="secondary" id="mroomParseAreaBtn">⚡ РАЗОБРАТЬ ТЕКСТ</button>
             </div>
           </div>
 
@@ -1207,18 +1213,14 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       scoreA: parsed.scoreA ?? 13,
       scoreB: parsed.scoreB ?? 9,
       roundsOverride: parsed.roundsOverride || null,
+      detectedMaps: parsed.detectedMaps || [],
       rows: parsed.rows.map((r, idx) => {
         const key = r.playerKey || hltv().matchPlayerKey(r.rawNick, allPlayers, prefTeams);
         let side = r.side || (idx < half ? 'A' : 'B');
-        if (key) {
-          const tid = key.split(':')[0];
-          if (tid === match.home) side = 'A';
-          else if (tid === match.away) side = 'B';
-        }
         return {
           side,
           playerKey: key,
-          rawNick: r.rawNick || `Player ${idx + 1}`,
+          rawNick: r.rawNick || `Игрок ${idx + 1}`,
           kills: r.kills ?? 0,
           deaths: r.deaths ?? 0,
           assists: r.assists ?? 0,
@@ -1246,28 +1248,12 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         previewHost.innerHTML = '';
         return;
       }
-      const teams = read('teams');
       const rounds = Math.max(
         1,
         num(pendingImport.roundsOverride, 0) > 0
           ? num(pendingImport.roundsOverride, 24)
           : num(pendingImport.scoreA, 13) + num(pendingImport.scoreB, 9)
       );
-
-      const playerOpts = (selectedKey) => {
-        let html = '<option value="">— Только в таблице матча —</option>';
-        for (const t of teams) {
-          html += `<optgroup label="${esc(t.name)}">`;
-          for (let i = 0; i < 5; i++) {
-            const p = t.players?.[i];
-            const name = typeof p === 'string' ? p : p?.name || `Игрок ${i + 1}`;
-            const k = `${t.id}:${i}`;
-            html += `<option value="${esc(k)}" ${k === selectedKey ? 'selected' : ''}>${esc(name)} (${esc(t.name)})</option>`;
-          }
-          html += '</optgroup>';
-        }
-        return html;
-      };
 
       const mapOptions = hltv().CS2_MAPS.includes(pendingImport.map)
         ? hltv().CS2_MAPS
@@ -1276,8 +1262,9 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       previewHost.innerHTML = `
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(200,236,255,0.16)">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
-            <b style="font:700 15px/1 var(--display);letter-spacing:0.6px;text-transform:uppercase;color:#4ade80">✓ ТАБЛИЦА ГОТОВА — ПРОВЕРЬ И ПРИМЕНИ В 1 КЛИК (${rounds} РАУНДОВ)</b>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <b style="font:700 15px/1 var(--display);letter-spacing:0.6px;text-transform:uppercase;color:#4ade80">✓ ТАБЛИЦА ГОТОВА (${pendingImport.rows.length} ИГРОКОВ · ${rounds} РАУНДОВ)</b>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="hltv-mini-btn" id="mpSwapSides" title="Поменять Team A и Team B местами">⇄ Поменять команды</button>
               <select id="mpMap" style="padding:7px 10px;border-radius:8px;background:#040a16;border:1px solid rgba(200,236,255,0.24);color:#fff">
                 ${mapOptions.map((m) => `<option value="${esc(m)}" ${m === pendingImport.map ? 'selected' : ''}>${esc(m)}</option>`).join('')}
               </select>
@@ -1294,7 +1281,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
               <thead>
                 <tr>
                   <th>Команда</th>
-                  <th>Ник CyberShoke → Игрок ERTV</th>
+                  <th>Никнейм игрока</th>
                   <th>K</th>
                   <th>D</th>
                   <th>A</th>
@@ -1302,6 +1289,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                   <th>HS%</th>
                   <th>KAST%</th>
                   <th>Rating 2.0</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -1312,14 +1300,11 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                     return `<tr data-prow="${i}">
                       <td>
                         <select class="side-sel" data-pf="side">
-                          <option value="A" ${r.side === 'A' ? 'selected' : ''}>${esc(homeTeam?.name?.slice(0, 10) || 'Team A')}</option>
-                          <option value="B" ${r.side === 'B' ? 'selected' : ''}>${esc(awayTeam?.name?.slice(0, 10) || 'Team B')}</option>
+                          <option value="A" ${r.side === 'A' ? 'selected' : ''}>${esc(homeTeam?.name?.slice(0, 12) || 'Team A')}</option>
+                          <option value="B" ${r.side === 'B' ? 'selected' : ''}>${esc(awayTeam?.name?.slice(0, 12) || 'Team B')}</option>
                         </select>
                       </td>
-                      <td>
-                        <div style="font-size:11px;color:#ffd970;margin-bottom:3px">${esc(r.rawNick)}</div>
-                        <select class="player-sel" data-pf="playerKey">${playerOpts(r.playerKey)}</select>
-                      </td>
+                      <td><input type="text" data-pf="rawNick" value="${esc(r.rawNick)}" style="min-width:140px;font-family:var(--sans)" placeholder="Ник игрока"></td>
                       <td><input class="num" type="number" min="0" max="200" data-pf="kills" value="${r.kills}"></td>
                       <td><input class="num" type="number" min="0" max="200" data-pf="deaths" value="${r.deaths}"></td>
                       <td><input class="num" type="number" min="0" max="120" data-pf="assists" value="${r.assists}"></td>
@@ -1327,6 +1312,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                       <td><input class="num" type="number" min="0" max="100" step="1" data-pf="hs" value="${r.hs}"></td>
                       <td><input class="num" type="number" min="0" max="100" step="1" data-pf="kast" value="${r.kast}" placeholder="Авто"></td>
                       <td><span class="hltv-map-rating ${tier}" data-pout="rating">${c.rating.toFixed(2)}</span></td>
+                      <td><button type="button" class="hltv-mini-btn danger" data-del-prow="${i}" title="Удалить строку">×</button></td>
                     </tr>`;
                   })
                   .join('')}
@@ -1337,15 +1323,48 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
             <label class="mroom-check">
               <input type="checkbox" id="mpSetWinner" checked>
-              Автоматически выставить победителя матча и пересчитать ERTV Points
+              Обновить победителя матча по счёту
             </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="secondary" id="mpAddRow">+ Игрок</button>
               <button type="button" class="cancel" id="mpDiscard">Очистить</button>
-              <button type="button" class="addbtn" id="mpApplyBtn">✓ ПРИМЕНИТЬ К МАТЧУ И ПРОФИЛЯМ ИГРОКОВ</button>
+              <button type="button" class="addbtn" id="mpApplyBtn">✓ СОХРАНИТЬ СТАТИСТИКУ МАТЧА</button>
             </div>
           </div>
         </div>
       `;
+
+      $('#mpSwapSides').onclick = () => {
+        const tmp = pendingImport.scoreA;
+        pendingImport.scoreA = pendingImport.scoreB;
+        pendingImport.scoreB = tmp;
+        if (Array.isArray(pendingImport.detectedMaps)) {
+          pendingImport.detectedMaps = pendingImport.detectedMaps.map((m) => ({
+            ...m,
+            scoreA: m.scoreB,
+            scoreB: m.scoreA,
+          }));
+        }
+        pendingImport.rows.forEach((r) => {
+          r.side = r.side === 'A' ? 'B' : 'A';
+        });
+        renderPreview();
+      };
+
+      $('#mpAddRow').onclick = () => {
+        pendingImport.rows.push({
+          side: 'A',
+          playerKey: '',
+          rawNick: '',
+          kills: 0,
+          deaths: 0,
+          assists: 0,
+          adr: 0,
+          hs: 0,
+          kast: '',
+        });
+        renderPreview();
+      };
 
       $('#mpMap').onchange = () => {
         pendingImport.map = $('#mpMap').value;
@@ -1380,13 +1399,24 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         tr.querySelector('[data-pf="side"]').onchange = (e) => {
           pendingImport.rows[idx].side = e.target.value;
         };
-        tr.querySelector('[data-pf="playerKey"]').onchange = (e) => {
-          pendingImport.rows[idx].playerKey = e.target.value;
-          const tid = e.target.value.split(':')[0];
-          if (tid === match.home) pendingImport.rows[idx].side = 'A';
-          else if (tid === match.away) pendingImport.rows[idx].side = 'B';
-          tr.querySelector('[data-pf="side"]').value = pendingImport.rows[idx].side;
-        };
+        const nickInp = tr.querySelector('[data-pf="rawNick"]');
+        if (nickInp) {
+          nickInp.oninput = () => {
+            pendingImport.rows[idx].rawNick = nickInp.value;
+            pendingImport.rows[idx].playerKey = hltv().matchPlayerKey(
+              nickInp.value,
+              hltv().getAllRosterPlayers(),
+              [match.home, match.away].filter(Boolean)
+            );
+          };
+        }
+        const delBtn = tr.querySelector('[data-del-prow]');
+        if (delBtn) {
+          delBtn.onclick = () => {
+            pendingImport.rows.splice(idx, 1);
+            renderPreview();
+          };
+        }
         ['kills', 'deaths', 'assists', 'adr', 'hs', 'kast'].forEach((f) => {
           const inp = tr.querySelector(`[data-pf="${f}"]`);
           if (inp) {
@@ -1410,43 +1440,23 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
 
     if (pendingImport) renderPreview();
 
-    // 1. Direct CyberShoke URL fetch button
-    $('#mroomFetchBtn').onclick = async () => {
+    // 1. Save CyberShoke match link directly onto the match
+    $('#mroomFetchBtn').onclick = () => {
       const url = $('#mroomCsUrl').value.trim();
-      if (!url) return toast('Вставь ссылку на матч CyberShoke');
-      const btn = $('#mroomFetchBtn');
-      btn.disabled = true;
-      btn.textContent = 'ЗАГРУЗКА...';
-      setStatus('Подключаюсь к CyberShoke по ссылке...');
-
-      const res = await tryFetchCyberShokeUrl(url);
-      btn.disabled = false;
-      btn.textContent = '⚡ ЗАГРУЗИТЬ ПО ССЫЛКЕ';
-
-      if (res.ok && res.parsed) {
-        preparePendingImport(res.parsed, match, homeTeam, awayTeam);
-        setStatus(
-          `<b>Данные матча загружены автоматически!</b> Карта: <b>${esc(pendingImport.map)}</b> · Счёт: <b>${pendingImport.scoreA}:${pendingImport.scoreB}</b> · Игроков: <b>${pendingImport.rows.length}</b>. Нажми «Применить» ниже.`,
-          'ok'
-        );
-        renderPreview();
-        return;
-      }
-
-      // Save the CyberShoke URL onto the match immediately even when CORS blocks direct fetch
+      if (!url || !/^https?:\/\//i.test(url)) return toast('Вставь полную ссылку https://cybershoke.net/...');
+      const matchId = extractCyberShokeMatchId(url);
       const allMatches = api().read('matches');
       const targetM = allMatches.find((x) => x.id === match.id);
-      if (targetM && /^https?:\/\//i.test(url)) {
+      if (targetM) {
         targetM.cybershokeUrl = url;
         api().save('matches', allMatches);
+        api().render();
       }
-
       setStatus(
-        res.reason === 'invalid_url'
-          ? 'Вставь ссылку вида <b>https://cybershoke.net/ru/match/14710462</b>. Также можно просто нажать <b>Ctrl+A → Ctrl+C</b> на странице матча CyberShoke и вставить ниже.'
-          : `<b>✓ Матч CyberShoke #${esc(res.matchId || '')} привязан!</b> Сервер CyberShoke запрещает прямое чтение со сторонних сайтов (CORS), поэтому для мгновенного автозаполнения без ручного ввода:<br>1) Открой <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:#ffd970;text-decoration:underline">матч на CyberShoke ↗</a> → нажми закладку <b>★ ERTV Grabber</b> (или <b>Ctrl+A → Ctrl+C</b>)<br>2) Нажми кнопку <b>«📋 Вставить из буфера и разобрать»</b> ниже — счёт, игроки и рейтинг 2.0 заполнятся сами!`,
+        `<b>✓ Ссылка на CyberShoke${matchId ? ' #' + esc(matchId) : ''} сохранена!</b> Теперь все зрители увидят кнопку «Открыть на CyberShoke ↗» прямо в шапке матча. Чтобы добавить таблицу счёта и киллов сюда же — нажми <b>Ctrl+A → Ctrl+C</b> на <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:#ffd970;text-decoration:underline">странице матча CyberShoke ↗</a> и кликни <b>«📋 Вставить с CyberShoke»</b> ниже.`,
         'ok'
       );
+      toast('Ссылка CyberShoke привязана к матчу!');
     };
 
     // 2. Clipboard instant paste + auto-parse
@@ -1572,6 +1582,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       scoreA,
       scoreB,
       rounds,
+      detectedMaps: Array.isArray(pendingImport.detectedMaps) ? pendingImport.detectedMaps : [],
       sourceUrl,
       players: playersBoard,
     });
@@ -1652,7 +1663,11 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
     activeMapIndex = targetM.hltvMaps.length - 1;
     render();
     renderMatchPage();
-    toast(`Матч обновлён! Статистика записана в профили ${updatedPlayers} игроков.`);
+    toast(
+      updatedPlayers
+        ? `Статистика матча сохранена! Также обновлены профили ${updatedPlayers} игроков.`
+        : 'Статистика матча сохранена и доступна всем зрителям!'
+    );
   }
 
   /* ==========================================================================
