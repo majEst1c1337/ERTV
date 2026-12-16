@@ -1817,22 +1817,64 @@ body.admin-mode .mroom-outcome-editor.admin-only {
 .cs-hub-open-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #ffd970, #f5b942);
-  color: #09101f;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(255, 217, 112, 0.96) 0%, rgba(244, 180, 62, 0.96) 100%);
+  border: 1px solid rgba(255, 240, 185, 0.72);
+  color: #08101f;
   font: 800 12px/1 var(--mono);
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
   text-transform: uppercase;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(255, 217, 112, 0.26);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  box-shadow: 0 10px 26px rgba(255, 217, 112, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .cs-hub-open-btn:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   filter: brightness(1.06);
+  box-shadow: 0 14px 32px rgba(255, 217, 112, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Explicit Winner / Loser Highlighting on Match Page */
+.mroom-team.is-winner {
+  border-color: rgba(74, 222, 128, 0.55);
+  background: linear-gradient(125deg, rgba(74, 222, 128, 0.14), rgba(255, 217, 112, 0.08) 60%, rgba(10, 20, 42, 0.4));
+  box-shadow: 0 0 28px rgba(74, 222, 128, 0.15), inset 0 1px 0 rgba(74, 222, 128, 0.3);
+}
+
+.mroom-team.is-loser {
+  opacity: 0.72;
+  border-color: rgba(248, 113, 113, 0.22);
+}
+
+.mroom-team.is-loser:hover {
+  opacity: 0.95;
+}
+
+.mroom-team-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 800 10.5px/1 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.mroom-team-pill.is-win {
+  background: rgba(74, 222, 128, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #4ade80;
+}
+
+.mroom-team-pill.is-loss {
+  background: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.34);
+  color: #fca5a5;
 }
 
 .cs-hub-preview {

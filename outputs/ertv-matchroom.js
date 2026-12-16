@@ -928,18 +928,22 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           ? buildAggregatedMap(maps)
           : maps[activeMapIndex];
 
+    const homeWon = !!(match.winner && match.winner === match.home);
+    const awayWon = !!(match.winner && match.winner === match.away);
+    const winnerName = homeWon ? homeName : awayWon ? awayName : '';
+    const loserName = homeWon ? awayName : awayWon ? homeName : '';
+    const isForfeitType = /неявк|техническ|дисквалифик|dq|тп/i.test(match.outcomeLabel || '');
+
     // Series / main score (supports manual scoreText override like "2:1", "16:12", "1:0")
     let bigA = '—';
     let bigB = '—';
-    let scoreSub = match.winner ? 'ЗАВЕРШЁН' : 'ЗАПЛАНИРОВАН';
+    let scoreSub = match.winner ? `ПОБЕДА ${winnerName}` : 'ЗАПЛАНИРОВАН';
     const manualScoreParts = String(match.scoreText || '').trim().match(/^(\d{1,2})\s*[:\-–]\s*(\d{1,2})$/);
     if (manualScoreParts) {
       bigA = Number(manualScoreParts[1]);
       bigB = Number(manualScoreParts[2]);
       if (hasMaps) {
-        scoreSub = maps.length === 1 ? `${maps[0].map} · ЗАВЕРШЁН` : `${maps.length} КАРТ · ${match.format || 'BO3'}`;
-      } else if (match.winner && homeTeam && awayTeam) {
-        scoreSub = `ПОБЕДА ${match.winner === homeTeam.id ? homeName : awayName}`;
+        scoreSub = maps.length === 1 ? `${maps[0].map} · ПОБЕДА ${winnerName || ''}`.trim() : `${maps.length} КАРТ · ${match.format || 'BO3'}`;
       }
     } else if (hasMaps) {
       if (maps.length === 1) {
@@ -957,12 +961,36 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         bigB = wB;
         scoreSub = `${maps.length} КАРТ · ${match.format || 'BO3'}`;
       }
-    } else if (match.winner && homeTeam && awayTeam) {
-      scoreSub = `ПОБЕДА ${match.winner === homeTeam.id ? homeName : awayName}`;
+    } else if (homeWon || awayWon) {
+      if (isForfeitType) {
+        bigA = homeWon ? 'W' : 'FF';
+        bigB = awayWon ? 'W' : 'FF';
+      } else {
+        bigA = homeWon ? 'W' : 'L';
+        bigB = awayWon ? 'W' : 'L';
+      }
     }
     if (match.outcomeLabel) {
       scoreSub = match.outcomeLabel;
     }
+
+    // Build automatic human-readable outcome explanation naming who didn't show up / lost
+    let autoOutcomeText = '';
+    if (match.outcomeLabel && winnerName && loserName) {
+      const lbl = match.outcomeLabel.toLowerCase();
+      if (lbl.includes('неявк')) {
+        autoOutcomeText = `Команда ${loserName} не явилась на матч — победа присуждена ${winnerName}.`;
+      } else if (lbl.includes('техническое поражение')) {
+        autoOutcomeText = `Команде ${loserName} засчитано техническое поражение — победа присуждена ${winnerName}.`;
+      } else if (lbl.includes('техническая победа')) {
+        autoOutcomeText = `Команде ${winnerName} присуждена техническая победа над ${loserName}.`;
+      } else if (lbl.includes('дисквалифик') || lbl.includes('dq')) {
+        autoOutcomeText = `Команда ${loserName} дисквалифицирована — победа присуждена ${winnerName}.`;
+      } else {
+        autoOutcomeText = `Победитель матча: ${winnerName}.`;
+      }
+    }
+    const finalOutcomeNote = [autoOutcomeText, match.outcomeNote || ''].filter(Boolean).join(' ');
 
     const dObj = match.date ? new Date(match.date) : null;
     const dateLabel =
@@ -1052,7 +1080,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           </div>
           ${
             csUrl
-              ? `<a class="cs-hub-open-btn" href="${esc(csUrl)}" target="_blank" rel="noopener noreferrer">▶ ОТКРЫТЬ НА CYBERSHOKE ↗</a>`
+              ? `<a class="cs-hub-open-btn" href="${esc(csUrl)}" target="_blank" rel="noopener noreferrer">⚡ ОТКРЫТЬ НА CYBERSHOKE ↗</a>`
               : ''
           }
         </div>
@@ -1086,14 +1114,9 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                   <div class="cs-hub-preview-teams">${esc(homeName)} <span style="color:#ffd970">VS</span> ${esc(awayName)}</div>
                   <div class="cs-hub-preview-hint">${
                     csUrl
-                      ? 'Вся статистика раундов, карта, дуэли и повтор доступны на странице матча CyberShoke.'
+                      ? 'Вся статистика раундов, карта, дуэли и повтор доступны по кнопке CyberShoke выше.'
                       : 'Ссылка на матч CyberShoke и скриншот статистики появятся после загрузки владельцем.'
                   }</div>
-                  ${
-                    csUrl
-                      ? `<a class="addbtn" href="${esc(csUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;margin-top:6px">ПЕРЕЙТИ НА СТРАНИЦУ МАТЧА CYBERSHOKE ↗</a>`
-                      : ''
-                  }
                 </div>
               </div>`
         }
@@ -1290,12 +1313,23 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       `
       : '';
 
+    const homeStatusPill = homeWon
+      ? '<span class="mroom-team-pill is-win">♛ ПОБЕДИТЕЛЬ</span>'
+      : awayWon
+        ? `<span class="mroom-team-pill is-loss">${isForfeitType ? (String(match.outcomeLabel || '').toLowerCase().includes('неявк') ? 'НЕЯВКА' : 'ТЕХ. ПОРАЖЕНИЕ') : 'ПОРАЖЕНИЕ'}</span>`
+        : '';
+    const awayStatusPill = awayWon
+      ? '<span class="mroom-team-pill is-win">♛ ПОБЕДИТЕЛЬ</span>'
+      : homeWon
+        ? `<span class="mroom-team-pill is-loss">${isForfeitType ? (String(match.outcomeLabel || '').toLowerCase().includes('неявк') ? 'НЕЯВКА' : 'ТЕХ. ПОРАЖЕНИЕ') : 'ПОРАЖЕНИЕ'}</span>`
+        : '';
+
+    const bigACls = homeWon || (typeof bigA === 'number' && typeof bigB === 'number' && bigA > bigB) ? 'win' : awayWon || (typeof bigA === 'number' && typeof bigB === 'number' && bigA < bigB) ? 'loss' : '';
+    const bigBCls = awayWon || (typeof bigA === 'number' && typeof bigB === 'number' && bigB > bigA) ? 'win' : homeWon || (typeof bigA === 'number' && typeof bigB === 'number' && bigB < bigA) ? 'loss' : '';
+
     host.innerHTML = `
       <div class="hltv-topbar">
         <button class="detail-back" type="button" id="mroomBackBtn">← К РАСПИСАНИЮ МАТЧЕЙ</button>
-        <div class="hltv-topbar-actions">
-          ${csUrl ? `<a class="hltv-cs-link" href="${esc(csUrl)}" target="_blank" rel="noopener noreferrer" style="padding:9px 14px;font-size:12px">ОТКРЫТЬ НА CYBERSHOKE ↗</a>` : ''}
-        </div>
       </div>
 
       <section class="mroom-hero">
@@ -1304,9 +1338,10 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           <span>${esc(dateLabel)} · ${esc(match.format || 'BO3')}</span>
         </div>
         <div class="mroom-grid">
-          <div class="mroom-team" id="mroomHomeTeam">
+          <div class="mroom-team ${homeWon ? 'is-winner' : awayWon ? 'is-loser' : ''}" id="mroomHomeTeam">
             ${homeTeam ? teamAvatar(homeTeam) : ''}
             <div>
+              ${homeStatusPill}
               <div class="mroom-team-name">${esc(homeName)}</div>
               <div class="mroom-team-sub">${homeTeam ? `${Number(homeTeam.vrs || 0)} ERTV Points` : 'Команда 1'}</div>
             </div>
@@ -1314,26 +1349,27 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
 
           <div class="mroom-scorebox">
             <div class="mroom-score-nums">
-              <span class="${bigA !== '—' && bigA > bigB ? 'win' : bigA !== '—' && bigA < bigB ? 'loss' : ''}">${esc(bigA)}</span>
+              <span class="${bigACls}">${esc(bigA)}</span>
               <span class="sep">:</span>
-              <span class="${bigB !== '—' && bigB > bigA ? 'win' : bigB !== '—' && bigB < bigA ? 'loss' : ''}">${esc(bigB)}</span>
+              <span class="${bigBCls}">${esc(bigB)}</span>
             </div>
             <div class="mroom-score-sub">${esc(scoreSub)}</div>
           </div>
 
-          <div class="mroom-team away" id="mroomAwayTeam">
+          <div class="mroom-team away ${awayWon ? 'is-winner' : homeWon ? 'is-loser' : ''}" id="mroomAwayTeam">
             ${awayTeam ? teamAvatar(awayTeam) : ''}
             <div>
+              ${awayStatusPill}
               <div class="mroom-team-name">${esc(awayName)}</div>
               <div class="mroom-team-sub">${awayTeam ? `${Number(awayTeam.vrs || 0)} ERTV Points` : 'Команда 2'}</div>
             </div>
           </div>
         </div>
         ${
-          match.outcomeLabel || match.outcomeNote
+          match.outcomeLabel || finalOutcomeNote
             ? `<div class="mroom-outcome-banner">
                 ${match.outcomeLabel ? `<span class="mroom-outcome-badge">${esc(match.outcomeLabel)}</span>` : ''}
-                ${match.outcomeNote ? `<span class="mroom-outcome-note">${esc(match.outcomeNote)}</span>` : ''}
+                ${finalOutcomeNote ? `<span class="mroom-outcome-note">${esc(finalOutcomeNote)}</span>` : ''}
               </div>`
             : ''
         }
