@@ -1693,3 +1693,64 @@ body.admin-mode .mroom-importer.admin-only {
   background: linear-gradient(135deg, rgba(255, 217, 112, 0.16), rgba(124, 232, 255, 0.1));
   color: #ffe28a;
 }
+
+/* Match Outcome Editor & Tech Loss / Custom Outcome Badges */
+.result-done-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.matchrow-outcome-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  margin-left: 6px;
+  border-radius: 7px;
+  background: rgba(248, 113, 113, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  color: #fca5a5;
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.mroom-outcome-banner {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.34);
+}
+
+.mroom-outcome-badge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(248, 113, 113, 0.22);
+  color: #fecaca;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.mroom-outcome-note {
+  font-size: 13.5px;
+  color: #f3e4e4;
+}
+
+.mroom-outcome-editor {
+  margin-top: 20px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(16, 29, 56, 0.92), rgba(8, 15, 32, 0.96));
+  border: 1px solid rgba(124, 232, 255, 0.3);
+  box-shadow: var(--lg-rim), var(--shadow-card);
+}
+
+body.admin-mode .mroom-outcome-editor.admin-only {
+  display: block !important;
+}

@@ -10,6 +10,7 @@
   let activeVirtualMatch = null;
   let activeMapIndex = -1; // -1 = All Maps (or first map if only 1)
   let pendingImport = null; // { sourceUrl, map, scoreA, scoreB, rows: [...] }
+  let pendingFocusOutcome = false;
   let matchRequestsCache = [];
   let matchRequestsTableMissing = false;
   let matchRequestsLoadedFor = null;
@@ -650,11 +651,12 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
   /* ==========================================================================
      3. HLTV MATCH DETAIL PAGE (#view-match)
      ========================================================================== */
-  function openMatch(matchId) {
+  function openMatch(matchId, opts = {}) {
     activeMatchId = matchId;
     activeVirtualMatch = null;
     activeMapIndex = -1;
     pendingImport = null;
+    pendingFocusOutcome = !!opts.focusOutcome;
     api().go('match');
   }
 
@@ -873,11 +875,20 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           ? buildAggregatedMap(maps)
           : maps[activeMapIndex];
 
-    // Series / main score
+    // Series / main score (supports manual scoreText override like "2:1", "16:12", "1:0")
     let bigA = '—';
     let bigB = '—';
     let scoreSub = match.winner ? 'ЗАВЕРШЁН' : 'ЗАПЛАНИРОВАН';
-    if (hasMaps) {
+    const manualScoreParts = String(match.scoreText || '').trim().match(/^(\d{1,2})\s*[:\-–]\s*(\d{1,2})$/);
+    if (manualScoreParts) {
+      bigA = Number(manualScoreParts[1]);
+      bigB = Number(manualScoreParts[2]);
+      if (hasMaps) {
+        scoreSub = maps.length === 1 ? `${maps[0].map} · ЗАВЕРШЁН` : `${maps.length} КАРТ · ${match.format || 'BO3'}`;
+      } else if (match.winner && homeTeam && awayTeam) {
+        scoreSub = `ПОБЕДА ${match.winner === homeTeam.id ? homeName : awayName}`;
+      }
+    } else if (hasMaps) {
       if (maps.length === 1) {
         bigA = maps[0].scoreA;
         bigB = maps[0].scoreB;
@@ -895,6 +906,9 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       }
     } else if (match.winner && homeTeam && awayTeam) {
       scoreSub = `ПОБЕДА ${match.winner === homeTeam.id ? homeName : awayName}`;
+    }
+    if (match.outcomeLabel) {
+      scoreSub = match.outcomeLabel;
     }
 
     const dObj = match.date ? new Date(match.date) : null;
@@ -941,30 +955,10 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
                   const tier = hltv().ratingTier(p.rating, true);
                   const diffStr = (p.kdDiff > 0 ? '+' : '') + p.kdDiff;
                   const diffColor = p.kdDiff > 0 ? '#4ade80' : p.kdDiff < 0 ? '#f87171' : '#b7d2f2';
-                  let resolvedCountry = p.country || '';
-                  let resolvedNick = p.nick || 'Игрок';
-                  let canOpen = false;
-                  let tid = '';
-                  let slot = 0;
-                  if (p.playerKey && p.playerKey.includes(':')) {
-                    const parts = p.playerKey.split(':');
-                    tid = parts[0];
-                    slot = Number(parts[1]);
-                    const tObj = teams.find((x) => x.id === tid);
-                    const pObj = tObj?.players?.[slot];
-                    if (tObj && pObj) {
-                      canOpen = true;
-                      resolvedNick = pObj.name || resolvedNick;
-                      resolvedCountry = pObj.country || resolvedCountry;
-                    }
-                  }
+                  const resolvedNick = p.nick || 'Игрок';
                   return `<tr>
                     <td>
-                      ${
-                        canOpen
-                          ? `<button type="button" class="mroom-player-link" data-mroom-player="${esc(tid)}:${slot}">${flag(resolvedCountry)}<span>${esc(resolvedNick)}</span></button>`
-                          : `<span style="display:inline-flex;align-items:center;gap:8px;font-weight:700">${flag(resolvedCountry)}<span>${esc(resolvedNick)}</span></span>`
-                      }
+                      <span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#fff">${p.country ? flag(p.country) : ''}<span>${esc(resolvedNick)}</span></span>
                     </td>
                     <td class="hltv-mono">${p.kills} - ${p.deaths}</td>
                     <td class="hltv-mono">${p.assists}</td>
@@ -1046,12 +1040,91 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
           <b>Статистика игроков для этого матча ещё не загружена</b>
           ${
             api().isAdmin()
-              ? 'Вставь ссылку на матч CyberShoke в панели ниже — калькулятор автоматически заполнит счёт, киллы, ADR, рейтинг 2.0 и обновит профили всех игроков.'
-              : 'Как только владелец лиги загрузит результаты матча с CyberShoke, здесь появится полная HLTV-таблица и статистика перенесётся в профили игроков.'
+              ? 'Вставь данные матча с CyberShoke или заполни таблицу вручную в панели ниже — и зрители смогут смотреть полную статистику матча.'
+              : 'Как только владелец лиги добавит результаты матча, здесь появится полная таблица статистики.'
           }
         </div>
       `;
     }
+
+    const OUTCOME_PRESETS = [
+      '',
+      'Техническое поражение',
+      'Техническая победа',
+      'Дисквалификация (DQ)',
+      'Неявка соперника',
+      'Победа в овертайме',
+    ];
+    const currentPreset = OUTCOME_PRESETS.includes(match.outcomeLabel || '') ? (match.outcomeLabel || '') : '__custom__';
+
+    const ownerOutcomeEditorHtml = !match.isVirtual
+      ? `
+        <section class="mroom-outcome-editor admin-only" id="mroomOutcomeEditor">
+          <div class="mroom-importer-head" style="margin-bottom:12px">
+            <div>
+              <div class="eyebrow">ТОЛЬКО ДЛЯ ВЛАДЕЛЬЦА · ИСХОД МАТЧА</div>
+              <h3>Редактировать исход, счёт и статус матча</h3>
+              <p>Можно поменять победителя, выставить точный счёт, оформить техническое поражение (ТП), дисквалификацию или вернуть матч в предстоящие.</p>
+            </div>
+          </div>
+          <form id="mroomOutcomeForm">
+            <div class="cscalc-meta-grid">
+              <div class="field">
+                <label>Победитель матча</label>
+                <select name="winner">
+                  <option value="" ${!match.winner ? 'selected' : ''}>— Не определён (матч не сыгран) —</option>
+                  <option value="${esc(match.home)}" ${match.winner === match.home ? 'selected' : ''}>Победа: ${esc(homeName)}</option>
+                  <option value="${esc(match.away)}" ${match.winner === match.away ? 'selected' : ''}>Победа: ${esc(awayName)}</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Счёт матча (${esc(homeName)} : ${esc(awayName)})</label>
+                <input name="scoreText" maxlength="20" value="${esc(match.scoreText || '')}" placeholder="Например: 2:1 или 13:9 или 1:0">
+              </div>
+              <div class="field">
+                <label>Особый статус исхода</label>
+                <select name="outcomePreset" id="mroomOutcomePreset">
+                  <option value="" ${currentPreset === '' ? 'selected' : ''}>Обычный матч</option>
+                  <option value="Техническое поражение" ${currentPreset === 'Техническое поражение' ? 'selected' : ''}>Техническое поражение (ТП)</option>
+                  <option value="Техническая победа" ${currentPreset === 'Техническая победа' ? 'selected' : ''}>Техническая победа (ТП)</option>
+                  <option value="Дисквалификация (DQ)" ${currentPreset === 'Дисквалификация (DQ)' ? 'selected' : ''}>Дисквалификация (DQ)</option>
+                  <option value="Неявка соперника" ${currentPreset === 'Неявка соперника' ? 'selected' : ''}>Неявка соперника</option>
+                  <option value="Победа в овертайме" ${currentPreset === 'Победа в овертайме' ? 'selected' : ''}>Победа в овертайме</option>
+                  <option value="__custom__" ${currentPreset === '__custom__' ? 'selected' : ''}>Свой статус...</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Свой статус (если выбран «Свой»)</label>
+                <input name="outcomeCustom" id="mroomOutcomeCustom" maxlength="40" value="${esc(currentPreset === '__custom__' ? (match.outcomeLabel || '') : '')}" placeholder="Например: ТП (неявка)">
+              </div>
+              <div class="field">
+                <label>Формат</label>
+                <select name="format">
+                  <option value="BO1" ${(match.format || 'BO3') === 'BO1' ? 'selected' : ''}>BO1</option>
+                  <option value="BO3" ${(match.format || 'BO3') === 'BO3' ? 'selected' : ''}>BO3</option>
+                  <option value="BO5" ${match.format === 'BO5' ? 'selected' : ''}>BO5</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Дата и время</label>
+                <input name="date" type="datetime-local" value="${esc(match.date || '')}">
+              </div>
+              <div class="field">
+                <label>Стадия / подпись</label>
+                <input name="stage" maxlength="48" value="${esc(match.stage || '')}" placeholder="Например: Финал / Группа A">
+              </div>
+              <div class="field">
+                <label>Примечание для зрителей (причина ТП и т.д.)</label>
+                <input name="outcomeNote" maxlength="140" value="${esc(match.outcomeNote || '')}" placeholder="Например: Соперник не явился на сервер">
+              </div>
+            </div>
+            <div class="form-actions" style="margin-top:12px">
+              <button type="submit" class="addbtn">✓ СОХРАНИТЬ ИСХОД МАТЧА</button>
+            </div>
+          </form>
+        </section>
+      `
+      : '';
 
     const ownerImporterHtml = !match.isVirtual
       ? `
@@ -1130,8 +1203,17 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
             </div>
           </div>
         </div>
+        ${
+          match.outcomeLabel || match.outcomeNote
+            ? `<div class="mroom-outcome-banner">
+                ${match.outcomeLabel ? `<span class="mroom-outcome-badge">${esc(match.outcomeLabel)}</span>` : ''}
+                ${match.outcomeNote ? `<span class="mroom-outcome-note">${esc(match.outcomeNote)}</span>` : ''}
+              </div>`
+            : ''
+        }
       </section>
 
+      ${ownerOutcomeEditorHtml}
       ${boardHtml}
       ${ownerImporterHtml}
     `;
@@ -1159,15 +1241,7 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       };
     });
 
-    // Bind clickable players on scoreboard -> HLTV Player Profile
-    host.querySelectorAll('[data-mroom-player]').forEach((btn) => {
-      btn.onclick = () => {
-        const [tid, slotStr] = btn.dataset.mroomPlayer.split(':');
-        hltv().openPlayer(tid, Number(slotStr));
-      };
-    });
-
-    // Bind delete map button (removes from match AND from players' profiles!)
+    // Bind delete map button (removes from match only)
     host.querySelectorAll('[data-mroom-delmap]').forEach((btn) => {
       btn.onclick = () => {
         const mapId = btn.dataset.mroomDelmap;
@@ -1177,24 +1251,98 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
         targetM.hltvMaps = (targetM.hltvMaps || []).filter((mp) => mp.id !== mapId);
         if (!targetM.hltvMaps.length) delete targetM.scoreText;
         api().save('matches', allMatches);
-
-        // Remove linked map stats from all players
-        const allTeams = api().read('teams');
-        for (const t of allTeams) {
-          for (let i = 0; i < 5; i++) {
-            const p = t.players?.[i];
-            if (p && Array.isArray(p.hltvMatches)) {
-              p.hltvMatches = p.hltvMatches.filter((x) => x.mapRecordId !== mapId && x.batchId !== mapId);
-            }
-          }
-        }
-        api().save('teams', allTeams);
         activeMapIndex = 0;
         api().render();
         renderMatchPage();
-        api().toast('Карта удалена из матча и профилей игроков');
+        api().toast('Статистика карты удалена из матча');
       };
     });
+
+    // Bind owner outcome editor form
+    const outcomeForm = $('#mroomOutcomeForm');
+    if (outcomeForm) {
+      outcomeForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(outcomeForm);
+        const allMatches = api().read('matches');
+        const targetM = allMatches.find((x) => x.id === match.id);
+        if (!targetM) return;
+
+        const winnerVal = String(fd.get('winner') || '').trim();
+        const scoreVal = String(fd.get('scoreText') || '').trim();
+        const presetVal = String(fd.get('outcomePreset') || '');
+        const customVal = String(fd.get('outcomeCustom') || '').trim();
+        const outcomeLabel = presetVal === '__custom__' ? customVal : presetVal;
+        const outcomeNote = String(fd.get('outcomeNote') || '').trim();
+        const fmt = String(fd.get('format') || 'BO3');
+        const dt = String(fd.get('date') || '');
+        const stg = String(fd.get('stage') || '').trim();
+
+        if (winnerVal) targetM.winner = winnerVal;
+        else delete targetM.winner;
+
+        if (scoreVal) targetM.scoreText = scoreVal;
+        else delete targetM.scoreText;
+
+        if (outcomeLabel) targetM.outcomeLabel = outcomeLabel;
+        else delete targetM.outcomeLabel;
+
+        if (outcomeNote) targetM.outcomeNote = outcomeNote;
+        else delete targetM.outcomeNote;
+
+        targetM.format = fmt;
+        targetM.date = dt;
+        targetM.stage = stg;
+
+        api().save('matches', allMatches);
+
+        // Keep tournament bracket winner synced if this match belongs to a tournament
+        if (targetM.tournamentKey && targetM.event) {
+          const es = api().read('events');
+          const evObj = es.find((x) => x.id === targetM.event);
+          if (evObj) {
+            if (targetM.tournamentKey.startsWith('g')) {
+              const z = targetM.tournamentKey.match(/^g(\d+)-(.+)$/);
+              if (z) {
+                const gi = Number(z[1]);
+                const mk = z[2];
+                const g = evObj.groups?.[gi];
+                if (g) {
+                  g.results = g.results || {};
+                  if (winnerVal) g.results[mk] = winnerVal;
+                  else delete g.results[mk];
+                  const stageOrder = { m1: 0, m2: 0, u1: 1, l1: 1, l2: 2 };
+                  for (const k of Object.keys(g.results)) {
+                    if ((stageOrder[k] ?? 99) > (stageOrder[mk] ?? 99)) delete g.results[k];
+                  }
+                  delete evObj.playoffTeams;
+                  evObj.playoffResults = {};
+                }
+              }
+            } else {
+              evObj.playoffResults = evObj.playoffResults || {};
+              if (winnerVal) evObj.playoffResults[targetM.tournamentKey] = winnerVal;
+              else delete evObj.playoffResults[targetM.tournamentKey];
+              if (targetM.tournamentKey === 'p1' || targetM.tournamentKey === 'p2') {
+                delete evObj.playoffResults.pf;
+              }
+            }
+            api().save('events', es);
+          }
+        }
+
+        api().render();
+        renderMatchPage();
+        api().toast('Исход матча сохранён!');
+      };
+
+      if (pendingFocusOutcome) {
+        pendingFocusOutcome = false;
+        setTimeout(() => {
+          $('#mroomOutcomeEditor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 220);
+      }
+    }
 
     // Bind owner auto-importer
     if (!match.isVirtual && $('#mroomImporter')) {
@@ -1608,66 +1756,13 @@ grant select, insert, update, delete on public.match_requests to authenticated;`
       }
     }
 
-    // Automatically push each player's stats into their HLTV Player Profile with matchId link!
-    const ev = read('events').find((e) => e.id === targetM.event);
-    const matchDateStr = targetM.date ? String(targetM.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const homeName = homeTeam?.name || 'Команда 1';
-    const awayName = awayTeam?.name || 'Команда 2';
-
-    let updatedPlayers = 0;
-    for (const pRow of playersBoard) {
-      if (!pRow.playerKey || !pRow.playerKey.includes(':')) continue;
-      const [tid, slotStr] = pRow.playerKey.split(':');
-      const slot = Number(slotStr);
-      const tObj = allTeams.find((x) => x.id === tid);
-      if (!tObj || !Number.isInteger(slot) || slot < 0 || slot > 4) continue;
-
-      const pSlot = hltv().ensurePlayerSlot(tObj, slot);
-      const isSideA = pRow.side === 'A';
-      const myScore = isSideA ? scoreA : scoreB;
-      const oppScore = isSideA ? scoreB : scoreA;
-
-      pSlot.hltvMatches.push({
-        id: id(),
-        matchId: targetM.id,
-        mapRecordId,
-        batchId: mapRecordId,
-        side: pRow.side,
-        teamAId: targetM.home,
-        teamBId: targetM.away,
-        teamAName: homeName,
-        teamBName: awayName,
-        scoreA,
-        scoreB,
-        date: matchDateStr,
-        opponent: isSideA ? awayName : homeName,
-        map: mapName,
-        score: `${myScore}:${oppScore}`,
-        result: myScore > oppScore ? 'W' : myScore < oppScore ? 'L' : 'D',
-        rounds,
-        kills: pRow.kills,
-        deaths: pRow.deaths,
-        assists: pRow.assists,
-        adr: pRow.adr,
-        hs: pRow.hs,
-        kast: pRow.kast,
-        event: ev?.name || targetM.stage || '',
-        sourceUrl,
-      });
-      updatedPlayers++;
-    }
-
+    // Save match scoreboard ONLY (no per-player stats stored on teams)
     save('matches', allMatches);
-    save('teams', allTeams);
     pendingImport = null;
     activeMapIndex = targetM.hltvMaps.length - 1;
     render();
     renderMatchPage();
-    toast(
-      updatedPlayers
-        ? `Статистика матча сохранена! Также обновлены профили ${updatedPlayers} игроков.`
-        : 'Статистика матча сохранена и доступна всем зрителям!'
-    );
+    toast('Статистика матча сохранена и доступна всем зрителям!');
   }
 
   /* ==========================================================================
