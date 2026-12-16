@@ -7,47 +7,41 @@
   const home = document.querySelector('.home');
   const canvas = document.getElementById('snowCanvas');
 
-  /* 1. Cinematic Orbital Ring Preloader with Live Percentage Counter */
+  /* 1. Esports Broadcast Split-Curtain Preloader */
   if (preloader) {
-    const barFill = document.getElementById('preloaderBarFill');
+    const seamFill = document.getElementById('preloaderBarFill');
     const pctEl = document.getElementById('preloaderPct');
-    const statusEl = document.getElementById('preloaderStatus');
-    const duration = 1400;
+    const duration = 1050;
     const startTime = performance.now();
 
     const finishPreloader = () => {
       if (preloader.dataset.done) return;
       preloader.dataset.done = '1';
-      if (barFill) barFill.style.width = '100%';
+      if (seamFill) seamFill.style.transform = 'scaleX(1)';
       if (pctEl) pctEl.textContent = '100%';
-      if (statusEl) statusEl.textContent = 'ARENA READY';
       preloader.classList.add('is-leaving');
       setTimeout(() => {
         preloader.classList.add('is-hidden');
         document.body.classList.add('site-ready');
-      }, 600);
+      }, 720);
     };
 
     const stepLoader = (now) => {
       if (preloader.dataset.done) return;
       const raw = Math.min(1, (now - startTime) / duration);
-      // Smooth ease-out cubic progression
       const eased = 1 - Math.pow(1 - raw, 3);
       const pct = Math.min(100, Math.round(eased * 100));
-      if (barFill) barFill.style.width = `${pct}%`;
+      if (seamFill) seamFill.style.transform = `scaleX(${eased.toFixed(4)})`;
       if (pctEl) pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
-      if (statusEl) {
-        statusEl.textContent = pct < 45 ? 'INITIALIZING' : pct < 92 ? 'ESPORTS LEAGUE' : 'ARENA READY';
-      }
       if (raw < 1) {
         requestAnimationFrame(stepLoader);
       } else {
-        setTimeout(finishPreloader, 120);
+        setTimeout(finishPreloader, 110);
       }
     };
 
     requestAnimationFrame(stepLoader);
-    setTimeout(finishPreloader, 2400);
+    setTimeout(finishPreloader, 2100);
     preloader.addEventListener('click', finishPreloader, { once: true });
   } else {
     document.body.classList.add('site-ready');

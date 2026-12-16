@@ -1,0 +1,1037 @@
+/* ==========================================================================
+   ERTV HLTV PLAYER PROFILE & CYBERSHOKE STATS CALCULATOR
+   ========================================================================== */
+
+/* Clickable Player Cards on Team Roster */
+.player-card.is-clickable {
+  cursor: pointer;
+  position: relative;
+}
+
+.player-card.is-clickable:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.player-card-rating {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.3px;
+  background: rgba(6, 12, 26, 0.82);
+  border: 1px solid rgba(200, 236, 255, 0.22);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.player-card-rating.is-high {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.42);
+}
+
+.player-card-rating.is-mid {
+  color: #ffd970;
+  border-color: rgba(255, 217, 112, 0.42);
+}
+
+.player-card-rating.is-low {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.42);
+}
+
+.player-card-rating.is-empty {
+  color: #8ea9cf;
+  border-color: rgba(200, 236, 255, 0.16);
+}
+
+.player-card-role {
+  display: block;
+  margin-top: 3px;
+  font: 600 10px/1.1 var(--mono);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #93b3db;
+  opacity: 0.9;
+}
+
+.player-card-open {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  padding: 4px 7px;
+  border-radius: 7px;
+  font: 700 10px/1 var(--mono);
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #e7f4ff;
+  background: rgba(7, 14, 30, 0.72);
+  border: 1px solid rgba(200, 236, 255, 0.2);
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.player-card.is-clickable:hover .player-card-open {
+  opacity: 1;
+  transform: translateY(0);
+  border-color: rgba(255, 217, 112, 0.55);
+  color: var(--lime);
+}
+
+/* Move captain/sniper badge gracefully when rating pill is present */
+.player-card.is-clickable .player-badge {
+  top: 10px;
+  right: 10px;
+}
+
+.player-card.is-clickable:hover .player-badge {
+  opacity: 0.18;
+}
+
+/* ==========================================================================
+   HLTV PLAYER PROFILE SCREEN (#view-roster-player)
+   ========================================================================== */
+
+.hltv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.hltv-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hltv-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 55% 85% at 15% 20%, rgba(124, 232, 255, 0.14), transparent 65%),
+    radial-gradient(ellipse 45% 75% at 92% 80%, rgba(255, 217, 112, 0.11), transparent 65%),
+    linear-gradient(135deg, rgba(16, 28, 54, 0.88) 0%, rgba(8, 15, 32, 0.94) 100%);
+  border: 1px solid rgba(200, 236, 255, 0.22);
+  box-shadow: var(--lg-rim), var(--shadow-card);
+  backdrop-filter: blur(22px) saturate(170%);
+  overflow: hidden;
+}
+
+.hltv-photo-wrap {
+  position: relative;
+  width: 220px;
+  height: 240px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(200, 236, 255, 0.24);
+  background:
+    radial-gradient(circle at 50% 25%, rgba(124, 232, 255, 0.22), transparent 58%),
+    linear-gradient(160deg, #1e3358 0%, #0d1830 78%, #060b18 100%);
+  background-size: cover;
+  background-position: center top;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18px 40px rgba(0, 5, 18, 0.55);
+}
+
+.hltv-photo-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 58% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(5, 10, 22, 0.86));
+  pointer-events: none;
+}
+
+.hltv-photo-wrap .player-silhouette {
+  width: 96px;
+  height: 126px;
+  transform: translateY(18px);
+}
+
+.hltv-photo-wrap .player-silhouette::before {
+  width: 48px;
+  height: 52px;
+  top: -42px;
+  left: 24px;
+}
+
+.hltv-identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hltv-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #9ec0e8;
+}
+
+.hltv-role-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(124, 232, 255, 0.12);
+  border: 1px solid rgba(124, 232, 255, 0.3);
+  color: #c8f1ff;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 1px;
+}
+
+.hltv-role-pill.is-gold {
+  background: rgba(255, 217, 112, 0.14);
+  border-color: rgba(255, 217, 112, 0.38);
+  color: #ffe394;
+}
+
+.hltv-nick {
+  margin: 0;
+  font: 700 clamp(38px, 5vw, 56px)/0.98 var(--display);
+  letter-spacing: 0.8px;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 8, 28, 0.65);
+  word-break: break-word;
+}
+
+.hltv-team-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 7px 14px 7px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(200, 236, 255, 0.18);
+  color: #eaf4ff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.hltv-team-chip:hover {
+  border-color: rgba(255, 217, 112, 0.5);
+  background: rgba(255, 217, 112, 0.09);
+  transform: translateY(-1px);
+}
+
+.hltv-team-chip .team-avatar {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  border-radius: 8px;
+}
+
+.hltv-team-chip .team-avatar-abbr {
+  font-size: 11px;
+}
+
+.hltv-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #a9c4e6;
+}
+
+.hltv-meta-strip strong {
+  color: #fff;
+  font-family: var(--mono);
+}
+
+/* Featured HLTV Rating Box */
+.hltv-rating-hero {
+  min-width: 176px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(6, 12, 26, 0.72);
+  border: 1px solid rgba(200, 236, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(0, 5, 18, 0.45);
+}
+
+.hltv-rating-hero.is-high {
+  border-color: rgba(74, 222, 128, 0.45);
+  box-shadow: inset 0 1px 0 rgba(74, 222, 128, 0.25), 0 0 34px rgba(74, 222, 128, 0.14);
+}
+
+.hltv-rating-hero.is-mid {
+  border-color: rgba(255, 217, 112, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 217, 112, 0.25), 0 0 34px rgba(255, 217, 112, 0.14);
+}
+
+.hltv-rating-hero.is-low {
+  border-color: rgba(248, 113, 113, 0.45);
+  box-shadow: inset 0 1px 0 rgba(248, 113, 113, 0.25), 0 0 34px rgba(248, 113, 113, 0.14);
+}
+
+.hltv-rating-label {
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8eb0d9;
+}
+
+.hltv-rating-val {
+  margin-top: 8px;
+  font: 700 48px/1 var(--mono);
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+.hltv-rating-hero.is-high .hltv-rating-val { color: #4ade80; }
+.hltv-rating-hero.is-mid .hltv-rating-val { color: #ffd970; }
+.hltv-rating-hero.is-low .hltv-rating-val { color: #f87171; }
+
+.hltv-rating-grade {
+  margin-top: 8px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #b6d0ef;
+}
+
+/* 6-Metric HLTV Overview Grid (Rating 2.0, DPR, KAST, Impact, ADR, KPR) */
+.hltv-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.hltv-metric-card {
+  padding: 16px 15px 14px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(16, 28, 52, 0.84), rgba(8, 15, 32, 0.9));
+  border: 1px solid rgba(200, 236, 255, 0.17);
+  box-shadow: var(--lg-rim);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hltv-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hltv-metric-name {
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: #93b2d9;
+}
+
+.hltv-metric-tag {
+  font: 700 9.5px/1 var(--mono);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #a9c4e6;
+}
+
+.hltv-metric-tag.is-high { background: rgba(74, 222, 128, 0.14); color: #4ade80; }
+.hltv-metric-tag.is-mid { background: rgba(255, 217, 112, 0.14); color: #ffd970; }
+.hltv-metric-tag.is-low { background: rgba(248, 113, 113, 0.14); color: #f87171; }
+
+.hltv-metric-num {
+  font: 700 26px/1.05 var(--mono);
+  color: #fff;
+}
+
+.hltv-metric-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.hltv-metric-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hltv-metric-bar i.is-high { background: linear-gradient(90deg, #22c55e, #4ade80); }
+.hltv-metric-bar i.is-mid { background: linear-gradient(90deg, #f59e0b, #ffd970); }
+.hltv-metric-bar i.is-low { background: linear-gradient(90deg, #ef4444, #f87171); }
+.hltv-metric-bar i.is-empty { background: rgba(148, 178, 218, 0.35); }
+
+.hltv-metric-desc {
+  font-size: 11px;
+  color: #7d9bc2;
+}
+
+/* Detailed Career Strip */
+.hltv-career-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hltv-career-item {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgba(10, 19, 38, 0.72);
+  border: 1px solid rgba(200, 236, 255, 0.13);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hltv-career-item span {
+  font: 600 10.5px/1.1 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #82a0c8;
+}
+
+.hltv-career-item b {
+  font: 700 19px/1.15 var(--mono);
+  color: #f4f8ff;
+}
+
+.hltv-career-item b.pos { color: #4ade80; }
+.hltv-career-item b.neg { color: #f87171; }
+
+/* Map Pool Breakdown */
+.hltv-section {
+  margin-top: 24px;
+}
+
+.hltv-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.hltv-maps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.hltv-map-card {
+  padding: 14px 16px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(16, 28, 52, 0.84), rgba(9, 17, 34, 0.92));
+  border: 1px solid rgba(200, 236, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hltv-map-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hltv-map-name {
+  font: 700 17px/1 var(--display);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.hltv-map-rating {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font: 700 12.5px/1 var(--mono);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hltv-map-rating.is-high { color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+.hltv-map-rating.is-mid { color: #ffd970; background: rgba(255, 217, 112, 0.14); }
+.hltv-map-rating.is-low { color: #f87171; background: rgba(248, 113, 113, 0.14); }
+
+.hltv-map-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 11.5px/1.2 var(--mono);
+  color: #93b2d9;
+}
+
+/* HLTV Match History Table */
+.hltv-table-wrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(200, 236, 255, 0.18);
+  background: rgba(9, 16, 33, 0.82);
+  box-shadow: var(--lg-rim);
+}
+
+.hltv-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 740px;
+}
+
+.hltv-table th {
+  text-align: left;
+  padding: 12px 14px;
+  font: 700 10.5px/1 var(--mono);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #82a0c8;
+  background: rgba(18, 32, 60, 0.65);
+  border-bottom: 1px solid rgba(200, 236, 255, 0.14);
+}
+
+.hltv-table td {
+  padding: 12px 14px;
+  font-size: 13.5px;
+  color: #e6f0ff;
+  border-bottom: 1px solid rgba(200, 236, 255, 0.08);
+  vertical-align: middle;
+}
+
+.hltv-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hltv-table tbody tr:hover {
+  background: rgba(124, 232, 255, 0.05);
+}
+
+.hltv-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hltv-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font: 700 12px/1 var(--mono);
+}
+
+.hltv-score-pill.win {
+  background: rgba(74, 222, 128, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.hltv-score-pill.loss {
+  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.hltv-score-pill.draw {
+  background: rgba(148, 178, 218, 0.14);
+  color: #b8d1f0;
+  border: 1px solid rgba(148, 178, 218, 0.28);
+}
+
+.hltv-map-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  background: rgba(124, 232, 255, 0.1);
+  border: 1px solid rgba(124, 232, 255, 0.24);
+  color: #bfefff;
+}
+
+.hltv-cs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font: 700 11px/1 var(--mono);
+  color: #ffd970;
+  background: rgba(255, 217, 112, 0.1);
+  border: 1px solid rgba(255, 217, 112, 0.28);
+  text-decoration: none;
+}
+
+.hltv-cs-link:hover {
+  background: rgba(255, 217, 112, 0.2);
+}
+
+.hltv-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hltv-mini-btn {
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(200, 236, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d6e8ff;
+  font: 700 11px/1 var(--mono);
+  cursor: pointer;
+}
+
+.hltv-mini-btn:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.hltv-mini-btn.danger:hover {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.hltv-empty-box {
+  padding: 32px 24px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px dashed rgba(200, 236, 255, 0.22);
+  background: rgba(9, 17, 34, 0.6);
+  color: #93b2d9;
+}
+
+.hltv-empty-box b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+  color: #fff;
+}
+
+/* Quick Single-Match Admin Form inside Player Profile */
+.hltv-quick-form {
+  display: none;
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(16, 29, 56, 0.92), rgba(9, 17, 34, 0.96));
+  border: 1px solid rgba(255, 217, 112, 0.32);
+  box-shadow: var(--lg-rim), var(--shadow-card);
+}
+
+.hltv-quick-form.open {
+  display: block;
+}
+
+body.admin-mode .hltv-quick-form.admin-only:not(.open) {
+  display: none !important;
+}
+
+body.admin-mode .hltv-quick-form.admin-only.open {
+  display: block !important;
+}
+
+body.admin-mode .hltv-table th.admin-only,
+body.admin-mode .hltv-table td.admin-only {
+  display: table-cell !important;
+}
+
+.hltv-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.hltv-live-preview {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(5, 11, 24, 0.72);
+  border: 1px solid rgba(124, 232, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font: 600 12.5px/1.3 var(--mono);
+  color: #b7d2f2;
+}
+
+.hltv-live-preview strong {
+  color: var(--lime);
+}
+
+/* ==========================================================================
+   CYBERSHOKE MATCH STATS CALCULATOR MODAL (#csCalcModal)
+   ========================================================================== */
+
+.modalbox.cscalc-box {
+  width: min(1080px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px 28px 28px;
+}
+
+.cscalc-meta-grid .field,
+.hltv-quick-grid .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cscalc-meta-grid .field label,
+.hltv-quick-grid .field label {
+  font: 700 10.5px/1.1 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8eb0d9;
+}
+
+.cscalc-meta-grid .field input,
+.cscalc-meta-grid .field select,
+.hltv-quick-grid .field input,
+.hltv-quick-grid .field select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 236, 255, 0.2);
+  background: rgba(5, 11, 24, 0.84);
+  color: #f4f8ff;
+  font-size: 13.5px;
+}
+
+.cscalc-meta-grid .field input:focus,
+.cscalc-meta-grid .field select:focus,
+.hltv-quick-grid .field input:focus,
+.hltv-quick-grid .field select:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 2px rgba(255, 217, 112, 0.16);
+}
+
+.cscalc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-right: 36px;
+}
+
+.cscalc-head h2 {
+  margin: 4px 0 4px;
+  font: 700 28px/1.05 var(--display);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.cscalc-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #9cb9de;
+}
+
+.cscalc-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(200, 236, 255, 0.16);
+  margin-bottom: 16px;
+}
+
+.cscalc-tab {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: #9db9dc;
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cscalc-tab.active {
+  background: linear-gradient(135deg, rgba(255, 217, 112, 0.22), rgba(124, 232, 255, 0.14));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 217, 112, 0.42);
+}
+
+.cscalc-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cscalc-score-pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.cscalc-score-pair span {
+  font: 700 16px/1 var(--mono);
+  color: #8eb0d9;
+}
+
+.cscalc-paste-box {
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(6, 13, 28, 0.72);
+  border: 1px solid rgba(124, 232, 255, 0.22);
+  margin-bottom: 18px;
+}
+
+.cscalc-paste-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cscalc-paste-head b {
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #bfefff;
+}
+
+.cscalc-paste-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cscalc-paste-controls select {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.cscalc-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 236, 255, 0.18);
+  background: rgba(4, 9, 20, 0.85);
+  color: #e6f2ff;
+  font: 500 12px/1.45 var(--mono);
+  resize: vertical;
+}
+
+.cscalc-paste-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #88a7cf;
+}
+
+.cscalc-table-wrap {
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(200, 236, 255, 0.18);
+  background: rgba(7, 13, 28, 0.78);
+  margin-bottom: 16px;
+}
+
+.cscalc-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.cscalc-table th {
+  padding: 10px 8px;
+  font: 700 10px/1 var(--mono);
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #88a7cf;
+  text-align: left;
+  background: rgba(18, 32, 60, 0.6);
+  border-bottom: 1px solid rgba(200, 236, 255, 0.14);
+}
+
+.cscalc-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid rgba(200, 236, 255, 0.08);
+  vertical-align: middle;
+}
+
+.cscalc-table input,
+.cscalc-table select {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(200, 236, 255, 0.16);
+  background: rgba(4, 10, 22, 0.85);
+  color: #fff;
+  font: 600 12.5px/1.1 var(--mono);
+}
+
+.cscalc-table input.num {
+  width: 62px;
+  text-align: center;
+}
+
+.cscalc-table select.player-sel {
+  min-width: 175px;
+  font-family: var(--sans);
+}
+
+.cscalc-table select.side-sel {
+  width: 72px;
+}
+
+.cscalc-computed {
+  font: 700 12.5px/1 var(--mono);
+  white-space: nowrap;
+}
+
+.cscalc-computed.is-high { color: #4ade80; }
+.cscalc-computed.is-mid { color: #ffd970; }
+.cscalc-computed.is-low { color: #f87171; }
+
+.cscalc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cscalc-formula-note {
+  font: 500 11.5px/1.4 var(--mono);
+  color: #7f9ec7;
+}
+
+.cscalc-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cscalc-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cscalc-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(12, 22, 44, 0.82);
+  border: 1px solid rgba(200, 236, 255, 0.16);
+}
+
+.cscalc-history-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cscalc-history-main b {
+  font-size: 15px;
+  color: #fff;
+}
+
+.cscalc-history-main span {
+  font: 600 11.5px/1.2 var(--mono);
+  color: #8eb0d9;
+}
+
+/* Responsive */
+@media (max-width: 1060px) {
+  .hltv-hero {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .hltv-photo-wrap {
+    width: 180px;
+    height: 200px;
+  }
+  .hltv-rating-hero {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .hltv-metrics-grid,
+  .hltv-career-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cscalc-meta-grid,
+  .hltv-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .hltv-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 20px;
+  }
+  .hltv-photo-wrap {
+    margin: 0 auto;
+  }
+  .hltv-kicker,
+  .hltv-meta-strip {
+    justify-content: center;
+  }
+  .hltv-team-chip {
+    margin: 0 auto;
+  }
+  .hltv-metrics-grid,
+  .hltv-career-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cscalc-meta-grid,
+  .hltv-quick-grid {
+    grid-template-columns: 1fr;
+  }
+  .cscalc-box {
+    padding: 18px 16px 22px;
+  }
+}
